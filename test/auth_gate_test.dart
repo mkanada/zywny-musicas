@@ -15,7 +15,6 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 
 import 'package:zywny/main.dart';
 import 'package:zywny_auth/zywny_auth.dart';
-import 'package:zywny_comum/auth/account_settings_section.dart';
 import 'package:zywny_comum/auth/sign_in_screen.dart';
 import 'package:zywny_comum/ui/theme.dart';
 import 'package:zywny_library/piece.dart';
@@ -161,18 +160,19 @@ void main() {
     expect(libraryButton(), findsOneWidget);
   });
 
-  testWidgets('as configurações mostram a conta e o código do aluno', (
-    tester,
-  ) async {
-    await pumpApp(tester, FakeAuthStore.loggedIn());
-    await openSettings(tester);
+  testWidgets(
+    'as configurações mostram a conta, sem o código do aluno (UX21 E10)',
+    (tester) async {
+      await pumpApp(tester, FakeAuthStore.loggedIn());
+      await openSettings(tester);
 
-    expect(find.text('Conta'), findsOneWidget);
-    expect(find.text('Apelido'), findsOneWidget);
-    expect(find.text('aluno@zywny.app'), findsOneWidget);
-    // O código que o tutor digita para vincular a conta.
-    expect(find.text('FAKE-UID0'), findsOneWidget);
-  });
+      expect(find.text('Conta'), findsOneWidget);
+      expect(find.text('Apelido'), findsOneWidget);
+      expect(find.text('aluno@zywny.app'), findsOneWidget);
+      expect(find.text('Código do aluno'), findsNothing);
+      expect(find.text('FAKE-UID0'), findsNothing);
+    },
+  );
 
   testWidgets('o apelido pode ser trocado pelas configurações', (tester) async {
     final store = FakeAuthStore.loggedIn(nickname: 'Ana');
@@ -223,13 +223,6 @@ void main() {
 
     expect(store.deleteAccountCalls, 1);
     expect(find.byType(SignInScreen), findsOneWidget);
-  });
-
-  test('o código do aluno sai do identificador da conta', () {
-    expect(studentCodeFor('abcdefghijkl'), 'ABCD-EFGH');
-    expect(studentCodeFor('abc'), 'ABC0-0000');
-    // O mesmo uid dá sempre o mesmo código.
-    expect(studentCodeFor('uid-1'), studentCodeFor('uid-1'));
   });
 
   testWidgets('a tela de entrada cabe no celular deitado e no desktop', (
