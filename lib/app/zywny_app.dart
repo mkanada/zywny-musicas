@@ -8,10 +8,10 @@ import 'package:zywny_comum/auth/auth_gate.dart';
 import 'package:zywny_comum/diag/bug_report_scope.dart';
 import 'package:zywny_comum/diag/diag_screens.dart';
 import 'package:zywny_comum/incoming/incoming_packages.dart';
-import 'package:zywny_comum/ui/theme.dart';
 import 'package:zywny_clock/zywny_clock.dart';
 import 'package:zywny_library/library_term_scope.dart';
 import 'package:zywny_library/piece.dart';
+import 'package:zywny_ui/zywny_ui.dart';
 
 class MyApp extends StatelessWidget {
   const MyApp({
@@ -58,10 +58,12 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'zywny',
       navigatorObservers: [DiagScreens.observer],
-      // O botão e o gesto de "Reportar bug", em todas as telas.
-      builder: (context, child) =>
-          BugReportScope(appName: 'musicas', clock: clock, child: child!),
-      theme: buildAppTheme(),
+      // O botão e o gesto de "Reportar bug", em todas as telas; Ctrl+Shift+D abre o
+      // catálogo do design system (DS04).
+      builder: (context, child) => ZCatalogShortcut(
+        child: BugReportScope(appName: 'musicas', clock: clock, child: child!),
+      ),
+      theme: buildAppTheme(ZywnyTokens.classic),
       // A tela inicial é a biblioteca de hinos embutidos; a partitura
       // (ScoreHomePage) abre por cima dela, um hino por vez.
       home: SplashOverlay(

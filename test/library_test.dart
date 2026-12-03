@@ -2,10 +2,10 @@
 // e a tela inicial. Os hinos de verdade ficam em `assets/hinos/`, que não é
 // versionado — aqui o catálogo é uma lista pequena e nada vai a disco.
 
-import 'dart:typed_data';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_midi_command_platform_interface/flutter_midi_command_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
@@ -21,8 +21,8 @@ import 'package:zywny/main.dart';
 import 'package:zywny_comum/trail/stage_result.dart';
 import 'package:zywny_comum/trail/trail_progress.dart';
 import 'package:zywny_comum/trail/trail_progress_cubit.dart';
-import 'package:zywny_comum/ui/theme.dart';
 import 'package:zywny_clock/zywny_clock.dart';
+import 'package:zywny_ui/zywny_ui.dart';
 
 class _NoDevicesMidiCommandPlatform extends MidiCommandPlatform
     with MockPlatformInterfaceMixin {
@@ -251,6 +251,26 @@ void main() {
       expect(find.text('CONTINUAR'), findsNothing);
       expect(find.byTooltip('Abrir arquivo'), findsNothing);
       expect(find.text('Abrir partitura'), findsNothing);
+    });
+
+    testWidgets('Ctrl+Shift+D abre o catálogo do design system (DS04)', (
+      tester,
+    ) async {
+      phonePortrait(tester);
+      await tester.pumpWidget(
+        MyApp(clock: SystemClock(), loadCatalog: _loadCatalog),
+      );
+      await tester.pump();
+
+      expect(find.byType(ZCatalogShortcut), findsOneWidget);
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyD);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+      expect(find.byType(ZCatalogScreen), findsOneWidget);
     });
 
     testWidgets('busca filtra e os chips reordenam', (tester) async {

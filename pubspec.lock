@@ -1576,6 +1576,13 @@ packages:
       relative: true
     source: path
     version: "1.0.0"
+  zywny_ui:
+    dependency: "direct main"
+    description:
+      path: "../zywny-comum/packages/zywny_ui"
+      relative: true
+    source: path
+    version: "1.0.0"
 sdks:
   dart: ">=3.13.3 <4.0.0"
   flutter: ">=3.44.0"

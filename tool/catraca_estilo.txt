@@ -1,0 +1,13 @@
+apps/zywny_mockup/lib/mockup/library_screen.dart CO=0 CS=3 FS=9 BR=7 SB=9 K=29
+apps/zywny_mockup/lib/mockup/models.dart CO=0 CS=0 FS=0 BR=0 SB=0 K=4
+apps/zywny_mockup/lib/mockup/options_panel.dart CO=0 CS=0 FS=5 BR=0 SB=7 K=6
+apps/zywny_mockup/lib/mockup/practice_screen.dart CO=0 CS=0 FS=7 BR=3 SB=5 K=17
+apps/zywny_mockup/lib/mockup/practice_wide.dart CO=0 CS=0 FS=14 BR=4 SB=15 K=42
+lib/app/edit_piece_dialog.dart CO=0 CS=2 FS=1 BR=0 SB=4 K=0
+lib/app/home/score_home_page.dart CO=0 CS=0 FS=1 BR=0 SB=0 K=4
+lib/app/home/score_measure_jump.dart CO=0 CS=0 FS=1 BR=0 SB=0 K=0
+lib/app/home/score_options_drawer.dart CO=0 CS=0 FS=2 BR=0 SB=0 K=2
+lib/app/home/score_overlays.dart CO=0 CS=0 FS=0 BR=0 SB=0 K=3
+lib/app/library_screen.dart CO=0 CS=5 FS=19 BR=4 SB=24 K=45
+lib/app/web_drop_web.dart CO=1 CS=2 FS=1 BR=0 SB=0 K=0
+lib/tutorial/tour.dart CO=1 CS=1 FS=3 BR=1 SB=3 K=4
