@@ -14,7 +14,7 @@ import 'package:zywny/app/library_screen.dart';
 import 'package:zywny_comum/trail/trail_progress.dart';
 import 'package:zywny_comum/trail/trail_progress_cubit.dart';
 import 'package:zywny_comum/trail/trail_widgets.dart';
-import 'package:zywny_comum/ui/theme.dart';
+import 'package:zywny_ui/zywny_ui.dart';
 import 'package:zywny_clock/zywny_clock.dart';
 
 class _NoDevicesMidiCommandPlatform extends MidiCommandPlatform
@@ -174,7 +174,7 @@ void main() {
     final accent = boxes
         .evaluate()
         .map((e) => e.widget as ColoredBox)
-        .where((w) => w.color == kAccent);
+        .where((w) => w.color == ZClassicPalette.accent);
     expect(accent, hasLength(1));
     final size = tester.getSize(find.byWidget(accent.single));
     expect(size.height, 4); // antes: 0 — a barra aparecia vazia
