@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:flutter/material.dart';
 import 'package:web/web.dart' as web;
 import 'package:zywny_bloc/zywny_bloc.dart';
+import 'package:zywny_ui/zywny_ui.dart';
 
 import 'web_drop_cubit.dart';
 import 'web_drop_stub.dart' show OnWebFiles;
@@ -118,19 +119,21 @@ class _WebDropListenersState extends State<_WebDropListeners> {
         children: [
           widget.child,
           if (arrastando)
-            const Positioned.fill(
+            Positioned.fill(
               child: IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: Color(0x99000000),
+                    color: context.zt.colors.scrim,
                     border: Border.fromBorderSide(
-                      BorderSide(color: Colors.white, width: 3),
+                      BorderSide(color: context.zt.colors.onAccent, width: 3),
                     ),
                   ),
                   child: Center(
                     child: Text(
                       'Solte para instalar a biblioteca',
-                      style: TextStyle(color: Colors.white, fontSize: 17),
+                      style: context.zt.text.body.copyWith(
+                        color: context.zt.colors.onAccent,
+                      ),
                     ),
                   ),
                 ),

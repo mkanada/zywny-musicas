@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:zywny_bloc/zywny_bloc.dart';
 import 'package:zywny_clock/zywny_clock.dart';
-
-import 'package:zywny_comum/ui/theme.dart';
+import 'package:zywny_ui/zywny_ui.dart';
 
 import 'library_cubit.dart';
 import 'models.dart';
@@ -45,21 +44,26 @@ class _LibraryView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: kLibraryBg,
+      backgroundColor: context.zt.colors.background,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          padding: EdgeInsets.fromLTRB(
+            context.zt.space.l,
+            context.zt.space.m,
+            context.zt.space.l,
+            0,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _header(context),
-              const SizedBox(height: 14),
+              const ZGap(ZSpace.m),
               _searchField(context),
-              const SizedBox(height: 14),
+              const ZGap(ZSpace.m),
               _continueCard(context),
-              const SizedBox(height: 14),
+              const ZGap(ZSpace.m),
               _sortChips(context),
-              const SizedBox(height: 4),
+              const ZGap(ZSpace.xs),
               Expanded(child: _list(context)),
             ],
           ),
@@ -72,17 +76,21 @@ class _LibraryView extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text('Biblioteca', style: serifDisplay(fontSize: 30)),
+        Text('Biblioteca', style: context.zt.text.display),
         Row(
           children: [
             _botaoMidi(context),
-            const SizedBox(width: 4),
+            const ZGap.horizontal(ZSpace.xs),
             _IconPillButton(
               tooltip: 'Abrir arquivo',
               onTap: () {},
-              background: kAccent,
+              background: context.zt.colors.accent,
               circle: true,
-              child: const Icon(Icons.add, color: Colors.white, size: 20),
+              child: Icon(
+                Icons.add,
+                color: context.zt.colors.onAccent,
+                size: 20,
+              ),
             ),
           ],
         ),
@@ -99,18 +107,20 @@ class _LibraryView extends StatelessWidget {
             ? 'Teclado MIDI conectado'
             : 'Teclado MIDI desconectado',
         onTap: context.read<LibraryCubit>().alternarMidi,
-        background: kChipBg,
+        background: context.zt.colors.chip,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.piano, size: 18, color: kInk),
-            const SizedBox(width: 6),
+            Icon(Icons.piano, size: 18, color: context.zt.colors.ink),
+            const ZGap.horizontal(ZSpace.xs),
             Container(
               width: 8,
               height: 8,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: conectado ? kGoodColor : kInkMuted,
+                color: conectado
+                    ? context.zt.colors.good
+                    : context.zt.colors.inkMuted,
               ),
             ),
           ],
@@ -124,26 +134,30 @@ class _LibraryView extends StatelessWidget {
       height: 44,
       child: TextField(
         onChanged: context.read<LibraryCubit>().buscar,
-        style: const TextStyle(fontSize: 15),
+        style: context.zt.text.body,
         decoration: InputDecoration(
           isDense: true,
           hintText: 'Buscar título ou compositor',
-          hintStyle: const TextStyle(color: kInkCaption),
-          prefixIcon: const Icon(Icons.search, color: kInkCaption, size: 20),
+          hintStyle: TextStyle(color: context.zt.colors.inkCaption),
+          prefixIcon: Icon(
+            Icons.search,
+            color: context.zt.colors.inkCaption,
+            size: 20,
+          ),
           filled: true,
-          fillColor: kSurface,
-          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+          fillColor: context.zt.colors.surface,
+          contentPadding: EdgeInsets.symmetric(vertical: context.zt.space.m),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: kBorder),
+            borderRadius: BorderRadius.circular(context.zt.radius.m),
+            borderSide: BorderSide(color: context.zt.colors.border),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: kBorder),
+            borderRadius: BorderRadius.circular(context.zt.radius.m),
+            borderSide: BorderSide(color: context.zt.colors.border),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: kAccent),
+            borderRadius: BorderRadius.circular(context.zt.radius.m),
+            borderSide: BorderSide(color: context.zt.colors.accent),
           ),
         ),
       ),
@@ -152,11 +166,16 @@ class _LibraryView extends StatelessWidget {
 
   Widget _continueCard(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(18, 14, 14, 14),
+      padding: EdgeInsets.fromLTRB(
+        context.zt.space.l,
+        context.zt.space.m,
+        context.zt.space.m,
+        context.zt.space.m,
+      ),
       decoration: BoxDecoration(
-        color: kSurface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kBorderSoft),
+        color: context.zt.colors.surface,
+        borderRadius: BorderRadius.circular(context.zt.radius.m),
+        border: Border.all(color: context.zt.colors.borderSoft),
       ),
       child: Row(
         children: [
@@ -165,30 +184,21 @@ class _LibraryView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'CONTINUAR',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.06,
-                    color: kAccent,
-                  ),
-                ),
-                const SizedBox(height: 2),
                 Text(
-                  _continuing.title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: kInk,
+                  'CONTINUAR',
+                  style: context.zt.text.label.copyWith(
+                    color: context.zt.colors.accent,
+                    letterSpacing: 0.06,
                   ),
                 ),
+                const ZGap(ZSpace.xxs),
+                Text(_continuing.title, style: context.zt.text.bodyStrong),
                 Text(
                   'Compasso ${_continuing.measure} de '
                   '${_continuing.totalMeasures} · ${_continuing.mode.label} · '
                   'mão ${_continuing.hand.label.toLowerCase()} · '
                   '${_continuing.tempoPercent}%',
-                  style: const TextStyle(fontSize: 13, color: kInkCaption),
+                  style: context.zt.text.caption,
                 ),
               ],
             ),
@@ -196,10 +206,14 @@ class _LibraryView extends StatelessWidget {
           _IconPillButton(
             tooltip: 'Continuar estudo',
             onTap: () => _openPiece(context, _continuing),
-            background: kAccent,
+            background: context.zt.colors.accent,
             circle: true,
             size: 48,
-            child: const Icon(Icons.play_arrow, color: Colors.white, size: 22),
+            child: Icon(
+              Icons.play_arrow,
+              color: context.zt.colors.onAccent,
+              size: 22,
+            ),
           ),
         ],
       ),
@@ -219,7 +233,7 @@ class _LibraryView extends StatelessWidget {
         builder: (context, state) => ListView.separated(
           scrollDirection: Axis.horizontal,
           itemCount: order.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 8),
+          separatorBuilder: (_, _) => const ZGap.horizontal(ZSpace.s),
           itemBuilder: (context, i) {
             final key = order[i];
             return _SortChip(
@@ -238,17 +252,17 @@ class _LibraryView extends StatelessWidget {
       builder: (context, state) {
         final pieces = state.filtradas;
         if (pieces.isEmpty) {
-          return const Center(
+          return Center(
             child: Text(
               'Nenhuma partitura encontrada',
-              style: TextStyle(color: kInkCaption),
+              style: context.zt.text.caption,
             ),
           );
         }
         return ListView.separated(
           itemCount: pieces.length,
           separatorBuilder: (_, _) =>
-              const Divider(height: 1, color: kBorderSoft),
+              Divider(height: 1, color: context.zt.colors.borderSoft),
           itemBuilder: (context, i) {
             final p = pieces[i];
             return InkWell(
@@ -269,20 +283,13 @@ class _LibraryView extends StatelessWidget {
                             p.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w600,
-                              color: kInk,
-                            ),
+                            style: context.zt.text.bodyStrong,
                           ),
                           Text(
                             '${p.composer} · ${whenStudied(p.daysAgo)}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: kInkCaption,
-                            ),
+                            style: context.zt.text.caption,
                           ),
                         ],
                       ),
@@ -295,16 +302,16 @@ class _LibraryView extends StatelessWidget {
                         color: scoreBandColor(p.score),
                       ),
                     ),
-                    const SizedBox(width: 7),
+                    const ZGap.horizontal(ZSpace.xs),
                     SizedBox(
                       width: 30,
                       child: Text(
                         p.score?.toString() ?? '—',
                         textAlign: TextAlign.right,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: p.score == null ? kInkMuted : kInk,
+                        style: context.zt.text.bodyStrong.copyWith(
+                          color: p.score == null
+                              ? context.zt.colors.inkMuted
+                              : context.zt.colors.ink,
                         ),
                       ),
                     ),
@@ -341,25 +348,30 @@ class _SortChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? kInk : kSurface,
-      borderRadius: BorderRadius.circular(18),
+      color: selected ? context.zt.colors.ink : context.zt.colors.surface,
+      borderRadius: BorderRadius.circular(context.zt.radius.pill),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(context.zt.radius.pill),
         onTap: onTap,
         child: Container(
           height: 36,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: EdgeInsets.symmetric(horizontal: context.zt.space.m),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: selected ? kInk : kBorder),
+            borderRadius: BorderRadius.circular(context.zt.radius.pill),
+            border: Border.all(
+              color: selected
+                  ? context.zt.colors.ink
+                  : context.zt.colors.border,
+            ),
           ),
           child: Text(
             label,
-            style: TextStyle(
-              fontSize: 13.5,
+            style: context.zt.text.label.copyWith(
               fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-              color: selected ? Colors.white : kInk,
+              color: selected
+                  ? context.zt.colors.onAccent
+                  : context.zt.colors.ink,
             ),
           ),
         ),
@@ -418,7 +430,7 @@ class _IconPillButton extends StatelessWidget {
           onTap: onTap,
           child: Container(
             height: size,
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            padding: EdgeInsets.symmetric(horizontal: context.zt.space.s),
             alignment: Alignment.center,
             child: child,
           ),

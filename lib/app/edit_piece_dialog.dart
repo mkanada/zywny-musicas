@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 
 import 'package:zywny_bloc/zywny_bloc.dart';
 import 'package:zywny_library/piece.dart';
+import 'package:zywny_ui/zywny_ui.dart';
 
 import 'edit_piece_cubit.dart';
 import 'piece_metadata.dart';
@@ -151,12 +152,9 @@ class _EditPieceDialogState extends State<_EditPieceDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              _base.title,
-              style: const TextStyle(fontSize: 13, color: Colors.grey),
-            ),
-            const SizedBox(height: 12),
-            ..._fields(),
+            Text(_base.title, style: context.zt.text.caption),
+            const ZGap(ZSpace.m),
+            ..._fields(context),
           ],
         ),
       ),
@@ -165,7 +163,7 @@ class _EditPieceDialogState extends State<_EditPieceDialog> {
   }
 
   /// Os quatro campos do formulário, com o espaço entre eles.
-  List<Widget> _fields() => [
+  List<Widget> _fields(BuildContext context) => [
     BlocSelector<EditPieceCubit, EditPieceState, bool>(
       selector: (state) => state.nomeVazio,
       builder: (context, nomeVazio) => TextField(
@@ -180,21 +178,21 @@ class _EditPieceDialogState extends State<_EditPieceDialog> {
         onSubmitted: (_) => _save(),
       ),
     ),
-    const SizedBox(height: 8),
+    const ZGap(ZSpace.s),
     TextField(
       controller: _composer,
       textInputAction: TextInputAction.next,
       decoration: const InputDecoration(labelText: 'Compositor'),
       onSubmitted: (_) => _save(),
     ),
-    const SizedBox(height: 8),
+    const ZGap(ZSpace.s),
     TextField(
       controller: _lyricist,
       textInputAction: TextInputAction.next,
       decoration: const InputDecoration(labelText: 'Letrista'),
       onSubmitted: (_) => _save(),
     ),
-    const SizedBox(height: 8),
+    const ZGap(ZSpace.s),
     TextField(
       controller: _original,
       textInputAction: TextInputAction.done,
@@ -211,7 +209,7 @@ class _EditPieceDialogState extends State<_EditPieceDialog> {
     if (widget.canDelete)
       TextButton(
         onPressed: _delete,
-        style: TextButton.styleFrom(foregroundColor: Colors.red),
+        style: TextButton.styleFrom(foregroundColor: context.zt.colors.bad),
         child: const Text('Apagar'),
       ),
     if (_hasSaved)

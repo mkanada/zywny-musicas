@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:zywny_bloc/zywny_bloc.dart';
 import 'package:zywny_clock/zywny_clock.dart';
-import 'package:zywny_comum/ui/theme.dart';
+import 'package:zywny_ui/zywny_ui.dart';
 
 import 'measure_jump_cubit.dart';
 import 'options_panel.dart';
@@ -51,7 +51,7 @@ class _PracticeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: kSurface,
+      backgroundColor: context.zt.colors.surface,
       body: SafeArea(
         child: BlocBuilder<MockupPracticeCubit, MockupPracticeState>(
           builder: (context, state) => LayoutBuilder(
@@ -167,7 +167,7 @@ class _PracticeView extends StatelessWidget {
         Positioned.fill(
           child: Center(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+              padding: EdgeInsets.symmetric(horizontal: context.zt.space.xl),
               child: Image.asset(
                 _partituraDe(state.setup.size),
                 fit: BoxFit.contain,
@@ -181,7 +181,11 @@ class _PracticeView extends StatelessWidget {
           child: IconButton(
             tooltip: 'Voltar à biblioteca',
             onPressed: () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.chevron_left, size: 28, color: kInkCaption),
+            icon: Icon(
+              Icons.chevron_left,
+              size: 28,
+              color: context.zt.colors.inkCaption,
+            ),
           ),
         ),
         if (state.praticando)
@@ -213,10 +217,10 @@ class _PracticeView extends StatelessWidget {
     final setup = state.setup;
     return Container(
       width: 84,
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: const BoxDecoration(
-        color: kPanelSideBg,
-        border: Border(left: BorderSide(color: kBorderPanel)),
+      padding: EdgeInsets.symmetric(vertical: context.zt.space.s),
+      decoration: BoxDecoration(
+        color: context.zt.colors.panelSide,
+        border: Border(left: BorderSide(color: context.zt.colors.borderPanel)),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -225,7 +229,7 @@ class _PracticeView extends StatelessWidget {
             tooltip: state.playing ? 'Pausar' : 'Tocar',
             onPressed: cubit.alternarTocar,
             style: IconButton.styleFrom(
-              backgroundColor: kAccent,
+              backgroundColor: context.zt.colors.accent,
               minimumSize: const Size(52, 52),
             ),
             icon: Icon(state.playing ? Icons.pause : Icons.play_arrow),
@@ -251,7 +255,7 @@ class _PracticeView extends StatelessWidget {
           IconButton(
             tooltip: 'Mais opções',
             onPressed: () => cubit.definirPainel(true),
-            icon: const Icon(Icons.more_horiz, color: kInkCaption),
+            icon: Icon(Icons.more_horiz, color: context.zt.colors.inkCaption),
           ),
         ],
       ),
@@ -266,7 +270,7 @@ class _PracticeView extends StatelessWidget {
         Positioned.fill(
           child: GestureDetector(
             onTap: () => cubit.definirPainel(false),
-            child: Container(color: kScrim),
+            child: Container(color: context.zt.colors.scrim),
           ),
         ),
         Positioned(
@@ -300,7 +304,7 @@ class _PracticeView extends StatelessWidget {
     final cubit = context.read<MockupPracticeCubit>();
     final compasso = await showModalBottomSheet<int>(
       context: context,
-      backgroundColor: kSurface,
+      backgroundColor: context.zt.colors.surface,
       builder: (_) => _FolhaIrParaCompasso(
         inicial: cubit.state.measure,
         total: cubit.args.totalMeasures,
@@ -326,17 +330,14 @@ class _FolhaIrParaCompasso extends StatelessWidget {
           final alvo = state.target;
           return SafeArea(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+              padding: EdgeInsets.all(context.zt.space.l),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
                     'Ir para o compasso $alvo de $total',
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: context.zt.text.bodyStrong,
                   ),
                   Slider(
                     value: alvo.toDouble(),
@@ -383,7 +384,7 @@ class _RailButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: InkWell(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(context.zt.radius.s),
         onTap: onTap,
         child: SizedBox(
           width: 64,
@@ -393,17 +394,9 @@ class _RailButton extends StatelessWidget {
             children: [
               Text(
                 top,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  height: 1.15,
-                  color: kInk,
-                ),
+                style: context.zt.text.bodyStrong.copyWith(height: 1.15),
               ),
-              Text(
-                bottom,
-                style: const TextStyle(fontSize: 10.5, color: kInkCaption),
-              ),
+              Text(bottom, maxLines: 1, style: context.zt.text.captionSmall),
             ],
           ),
         ),
@@ -421,10 +414,10 @@ class _StatusPill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 28,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      padding: EdgeInsets.symmetric(horizontal: context.zt.space.s),
       decoration: BoxDecoration(
-        color: kAccentSoftBg,
-        borderRadius: BorderRadius.circular(14),
+        color: context.zt.colors.accentSoft,
+        borderRadius: BorderRadius.circular(context.zt.radius.pill),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -432,18 +425,16 @@ class _StatusPill extends StatelessWidget {
           Container(
             width: 7,
             height: 7,
-            decoration: const BoxDecoration(
-              color: kAccent,
+            decoration: BoxDecoration(
+              color: context.zt.colors.accent,
               shape: BoxShape.circle,
             ),
           ),
-          const SizedBox(width: 6),
+          const ZGap.horizontal(ZSpace.xs),
           Text(
             text,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: kAccentDark,
+            style: context.zt.text.label.copyWith(
+              color: context.zt.colors.accentDark,
             ),
           ),
         ],
@@ -467,31 +458,32 @@ class _CountersPill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 28,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      padding: EdgeInsets.symmetric(horizontal: context.zt.space.s),
       decoration: BoxDecoration(
-        color: kLibraryCardBg,
-        borderRadius: BorderRadius.circular(14),
+        color: context.zt.colors.card,
+        borderRadius: BorderRadius.circular(context.zt.radius.pill),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _Dot(color: kGoodColor, count: correct),
-          const SizedBox(width: 12),
-          _Dot(color: kOkColor, count: reminders),
-          const SizedBox(width: 12),
+          _Dot(color: context.zt.colors.good, count: correct),
+          const ZGap.horizontal(ZSpace.m),
+          _Dot(color: context.zt.colors.ok, count: reminders),
+          const ZGap.horizontal(ZSpace.m),
           Text(
             '×',
-            style: TextStyle(
-              color: kBadColor,
+            style: context.zt.text.body.copyWith(
+              color: context.zt.colors.bad,
               fontWeight: FontWeight.w700,
-              fontSize: 15,
               height: 1,
             ),
           ),
-          const SizedBox(width: 4),
+          const ZGap.horizontal(ZSpace.xs),
           Text(
             '$mistakes',
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+            style: context.zt.text.captionSmall.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ],
       ),
@@ -515,10 +507,12 @@ class _Dot extends StatelessWidget {
           height: 10,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: 6),
+        const ZGap.horizontal(ZSpace.xs),
         Text(
           '$count',
-          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+          style: context.zt.text.captionSmall.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ],
     );

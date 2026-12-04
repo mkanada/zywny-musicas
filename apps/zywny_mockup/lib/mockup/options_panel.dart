@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:zywny_comum/ui/theme.dart';
 import 'package:zywny_comum/ui/widgets.dart';
+import 'package:zywny_ui/zywny_ui.dart';
 
 import 'practice_state.dart';
 
@@ -41,37 +41,37 @@ class OptionsPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: kSurface,
+      color: context.zt.colors.surface,
       elevation: 8,
       child: SafeArea(
         left: false,
         top: false,
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+          padding: EdgeInsets.symmetric(
+            horizontal: context.zt.space.l,
+            vertical: context.zt.space.m,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Opções de estudo',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: kInk,
-                    ),
-                  ),
+                  Text('Opções de estudo', style: context.zt.text.bodyStrong),
                   IconButton(
                     onPressed: onClose,
                     tooltip: 'Fechar',
-                    icon: const Icon(Icons.close, color: kInk, size: 20),
+                    icon: Icon(
+                      Icons.close,
+                      color: context.zt.colors.ink,
+                      size: 20,
+                    ),
                     visualDensity: VisualDensity.compact,
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const ZGap(ZSpace.xs),
               Expanded(
                 child: SingleChildScrollView(
                   child: Column(
@@ -86,7 +86,7 @@ class OptionsPanel extends StatelessWidget {
                           onChanged: onModeChanged,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const ZGap(ZSpace.m),
                       _Section(
                         label: 'MÃO',
                         child: Segmented<Hand>(
@@ -96,7 +96,7 @@ class OptionsPanel extends StatelessWidget {
                           onChanged: onHandChanged,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const ZGap(ZSpace.m),
                       _Section(
                         label: 'TAMANHO DA PARTITURA',
                         child: Segmented<ScoreSize>(
@@ -106,22 +106,20 @@ class OptionsPanel extends StatelessWidget {
                           onChanged: onSizeChanged,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const ZGap(ZSpace.s),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
+                          Text(
                             'ANDAMENTO',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
+                            style: context.zt.text.label.copyWith(
+                              color: context.zt.colors.inkCaption,
                               letterSpacing: 0.06,
-                              color: kInkCaption,
                             ),
                           ),
                           Text(
                             '$tempoPercent%',
-                            style: const TextStyle(fontSize: 13, color: kInk),
+                            style: context.zt.text.caption,
                           ),
                         ],
                       ),
@@ -131,7 +129,7 @@ class OptionsPanel extends StatelessWidget {
                         max: 150,
                         onChanged: (v) => onTempoChanged(v.round()),
                       ),
-                      const SizedBox(height: 4),
+                      const ZGap(ZSpace.xs),
                       _ToggleRow(
                         label: 'Repetir A-B',
                         value: repeatAB,
@@ -165,17 +163,15 @@ class _Section extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 2),
+        const ZGap(ZSpace.xxs),
         Text(
           label,
-          style: const TextStyle(
-            fontSize: 11.5,
-            fontWeight: FontWeight.w600,
+          style: context.zt.text.label.copyWith(
+            color: context.zt.colors.inkCaption,
             letterSpacing: 0.06,
-            color: kInkCaption,
           ),
         ),
-        const SizedBox(height: 4),
+        const ZGap(ZSpace.xs),
         child,
       ],
     );
@@ -202,7 +198,9 @@ class _ToggleRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+              style: context.zt.text.caption.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
           Switch(value: value, onChanged: onChanged),

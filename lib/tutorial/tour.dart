@@ -18,8 +18,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:zywny_bloc/zywny_bloc.dart';
 import 'package:zywny_clock/zywny_clock.dart';
-
-import 'package:zywny_comum/ui/theme.dart';
+import 'package:zywny_ui/zywny_ui.dart';
 
 /// Um passo do passeio.
 @immutable
@@ -304,19 +303,25 @@ class _TourViewState extends State<_TourView> with WidgetsBindingObserver {
       autofocus: true,
       child: Material(
         type: MaterialType.transparency,
-        child: Stack(children: [_pelicula(state), _cartao(context, state)]),
+        child: Stack(
+          children: [_pelicula(context, state), _cartao(context, state)],
+        ),
       ),
     ),
   );
 
   /// A película come os toques: o aluno só mexe no cartão.
-  Widget _pelicula(TourState state) => Positioned.fill(
+  Widget _pelicula(BuildContext context, TourState state) => Positioned.fill(
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {},
       child: CustomPaint(
         key: kTourScrimKey,
-        painter: TourScrimPainter(hole: state.hole),
+        painter: TourScrimPainter(
+          hole: state.hole,
+          scrim: context.zt.colors.ink.withValues(alpha: 0.7),
+          edge: context.zt.colors.onAccent.withValues(alpha: 0.85),
+        ),
       ),
     ),
   );
@@ -359,11 +364,22 @@ const double kTourHolePadding = 6;
 const double _kHoleRadius = 12;
 
 /// A película escura com o recorte em volta do alvo. [hole] é o retângulo do
-/// alvo (sem a folga); `null` não recorta nada.
+/// alvo (sem a folga); `null` não recorta nada. As cores vêm prontas de quem
+/// cria (o tema não se lê num `CustomPainter`).
 class TourScrimPainter extends CustomPainter {
-  const TourScrimPainter({required this.hole});
+  const TourScrimPainter({
+    required this.hole,
+    required this.scrim,
+    required this.edge,
+  });
 
   final Rect? hole;
+
+  /// O véu escuro (a tinta com 70%).
+  final Color scrim;
+
+  /// A borda do recorte (o branco com 85%).
+  final Color edge;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -379,20 +395,23 @@ class TourScrimPainter extends CustomPainter {
         ..addRRect(rrect)
         ..fillType = PathFillType.evenOdd;
     }
-    canvas.drawPath(path, Paint()..color = const Color(0xB31C1D22));
+    canvas.drawPath(path, Paint()..color = scrim);
     if (rrect != null) {
       canvas.drawRRect(
         rrect,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2
-          ..color = Colors.white.withValues(alpha: 0.85),
+          ..color = edge,
       );
     }
   }
 
   @override
-  bool shouldRepaint(TourScrimPainter oldDelegate) => oldDelegate.hole != hole;
+  bool shouldRepaint(TourScrimPainter oldDelegate) =>
+      oldDelegate.hole != hole ||
+      oldDelegate.scrim != scrim ||
+      oldDelegate.edge != edge;
 }
 
 /// Onde o cartão fica: do lado do alvo que tiver espaço (embaixo, em cima,
@@ -494,23 +513,29 @@ class _TourCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.zt;
     return Semantics(
       container: true,
       liveRegion: true,
       child: Material(
-        color: kSurface,
+        color: tokens.colors.surface,
         elevation: 10,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(tokens.radius.l),
         clipBehavior: Clip.antiAlias,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 14, 14, 10),
+          padding: EdgeInsets.fromLTRB(
+            tokens.space.l,
+            tokens.space.m,
+            tokens.space.m,
+            tokens.space.s,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Flexible(child: SingleChildScrollView(child: _stepText())),
-              const SizedBox(height: 8),
-              _actionRow(),
+              Flexible(child: SingleChildScrollView(child: _stepText(context))),
+              const ZGap(ZSpace.s),
+              _actionRow(context),
             ],
           ),
         ),
@@ -519,39 +544,37 @@ class _TourCard extends StatelessWidget {
   }
 
   /// O texto do passo: a posição (se há mais de um), o título e o corpo.
-  Widget _stepText() => Column(
+  Widget _stepText(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
       if (total > 1)
         Text(
           '$position de $total',
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
+          style: context.zt.text.label.copyWith(
+            fontSize: context.zt.text.captionSmall.fontSize,
             letterSpacing: 0.5,
-            color: kInkCaption,
+            color: context.zt.colors.inkCaption,
           ),
         ),
-      const SizedBox(height: 4),
-      Text(step.title, key: kTourTitleKey, style: serifDisplay(fontSize: 22)),
-      const SizedBox(height: 6),
-      Text(
-        step.body,
-        style: const TextStyle(fontSize: 15, height: 1.4, color: kInk),
-      ),
+      const ZGap(ZSpace.xs),
+      Text(step.title, key: kTourTitleKey, style: context.zt.text.title),
+      const ZGap(ZSpace.xs),
+      Text(step.body, style: context.zt.text.body.copyWith(height: 1.4)),
     ],
   );
 
   /// Os botões: "Pular" (se não é o último), "Voltar" (se não é o primeiro) e o
   /// de avançar. Em fonte grande o `Wrap` passa o que sobra para a linha de
   /// baixo.
-  Widget _actionRow() => Row(
+  Widget _actionRow(BuildContext context) => Row(
     children: [
       if (!last)
         TextButton(
           onPressed: onSkip,
-          style: TextButton.styleFrom(foregroundColor: kInkCaption),
+          style: TextButton.styleFrom(
+            foregroundColor: context.zt.colors.inkCaption,
+          ),
           child: const Text('Pular'),
         ),
       Expanded(

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:zywny_comum/ui/theme.dart';
 import 'package:zywny_comum/ui/widgets.dart';
+import 'package:zywny_ui/zywny_ui.dart';
 
 import 'practice_state.dart';
 
@@ -30,10 +30,12 @@ class WideTopBar extends StatelessWidget {
     final subtitle = catalog == null ? composer : '$composer · $catalog';
     return Container(
       height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: const BoxDecoration(
-        color: kPanelSideBg,
-        border: Border(bottom: BorderSide(color: kBorderPanel)),
+      padding: EdgeInsets.symmetric(horizontal: context.zt.space.m),
+      decoration: BoxDecoration(
+        color: context.zt.colors.panelSide,
+        border: Border(
+          bottom: BorderSide(color: context.zt.colors.borderPanel),
+        ),
       ),
       child: Row(
         children: [
@@ -43,13 +45,18 @@ class WideTopBar extends StatelessWidget {
               child: TextButton.icon(
                 onPressed: onBack,
                 style: TextButton.styleFrom(
-                  foregroundColor: kInk,
-                  padding: const EdgeInsets.only(left: 6, right: 12),
+                  foregroundColor: context.zt.colors.ink,
+                  padding: EdgeInsets.only(
+                    left: context.zt.space.xs,
+                    right: context.zt.space.m,
+                  ),
                 ),
                 icon: const Icon(Icons.chevron_left, size: 20),
-                label: const Text(
+                label: Text(
                   'Biblioteca',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+                  style: context.zt.text.body.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ),
@@ -57,11 +64,8 @@ class WideTopBar extends StatelessWidget {
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(name, style: serifDisplay(fontSize: 20)),
-              Text(
-                subtitle,
-                style: const TextStyle(fontSize: 12.5, color: kInkCaption),
-              ),
+              Text(name, style: context.zt.text.title),
+              Text(subtitle, style: context.zt.text.captionSmall),
             ],
           ),
           Expanded(
@@ -69,34 +73,40 @@ class WideTopBar extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 Material(
-                  color: kChipBg,
+                  color: context.zt.colors.chip,
                   shape: const StadiumBorder(),
                   child: InkWell(
                     customBorder: const StadiumBorder(),
                     onTap: () {},
                     child: Container(
                       height: 40,
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: context.zt.space.m,
+                      ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.piano, size: 18, color: kInk),
-                          const SizedBox(width: 8),
+                          Icon(
+                            Icons.piano,
+                            size: 18,
+                            color: context.zt.colors.ink,
+                          ),
+                          const ZGap.horizontal(ZSpace.s),
                           Container(
                             width: 8,
                             height: 8,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: midiConnected ? kGoodColor : kInkMuted,
+                              color: midiConnected
+                                  ? context.zt.colors.good
+                                  : context.zt.colors.inkMuted,
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          const Text(
+                          const ZGap.horizontal(ZSpace.s),
+                          Text(
                             'Teclado',
-                            style: TextStyle(
-                              fontSize: 13.5,
+                            style: context.zt.text.caption.copyWith(
                               fontWeight: FontWeight.w500,
-                              color: kInk,
                             ),
                           ),
                         ],
@@ -107,7 +117,10 @@ class WideTopBar extends StatelessWidget {
                 IconButton(
                   tooltip: 'Configurações',
                   onPressed: onSettings,
-                  icon: const Icon(Icons.settings_outlined, color: kInk),
+                  icon: Icon(
+                    Icons.settings_outlined,
+                    color: context.zt.colors.ink,
+                  ),
                 ),
               ],
             ),
@@ -151,10 +164,10 @@ class WideStatusBar extends StatelessWidget {
         : '${mode.statusVerb} · mão ${hand.label.toLowerCase()}';
     return Container(
       height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      decoration: const BoxDecoration(
-        color: kSurface,
-        border: Border(bottom: BorderSide(color: kLibraryBg)),
+      padding: EdgeInsets.symmetric(horizontal: context.zt.space.xl),
+      decoration: BoxDecoration(
+        color: context.zt.colors.surface,
+        border: Border(bottom: BorderSide(color: context.zt.colors.background)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -164,10 +177,10 @@ class WideStatusBar extends StatelessWidget {
             children: [
               Container(
                 height: 32,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: EdgeInsets.symmetric(horizontal: context.zt.space.m),
                 decoration: BoxDecoration(
-                  color: kAccentSoftBg,
-                  borderRadius: BorderRadius.circular(16),
+                  color: context.zt.colors.accentSoft,
+                  borderRadius: BorderRadius.circular(context.zt.radius.pill),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -175,28 +188,26 @@ class WideStatusBar extends StatelessWidget {
                     Container(
                       width: 8,
                       height: 8,
-                      decoration: const BoxDecoration(
-                        color: kAccent,
+                      decoration: BoxDecoration(
+                        color: context.zt.colors.accent,
                         shape: BoxShape.circle,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const ZGap.horizontal(ZSpace.s),
                     Text(
                       statusText,
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                        color: kAccentDark,
+                      style: context.zt.text.label.copyWith(
+                        color: context.zt.colors.accentDark,
                       ),
                     ),
                   ],
                 ),
               ),
               if (otherHand != null) ...[
-                const SizedBox(width: 10),
+                const ZGap.horizontal(ZSpace.s),
                 Text(
                   'a mão $otherHand toca junto, em cinza',
-                  style: const TextStyle(fontSize: 13, color: kInkCaption),
+                  style: context.zt.text.caption,
                 ),
               ],
             ],
@@ -204,22 +215,21 @@ class WideStatusBar extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _counter(kGoodColor, correct, 'certas'),
-              const SizedBox(width: 18),
-              _counter(kOkColor, reminders, 'quase'),
-              const SizedBox(width: 18),
+              _counter(context, context.zt.colors.good, correct, 'certas'),
+              const ZGap.horizontal(ZSpace.l),
+              _counter(context, context.zt.colors.ok, reminders, 'quase'),
+              const ZGap.horizontal(ZSpace.l),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
+                  Text(
                     '×',
-                    style: TextStyle(
-                      color: kBadColor,
+                    style: context.zt.text.body.copyWith(
+                      color: context.zt.colors.bad,
                       fontWeight: FontWeight.w700,
-                      fontSize: 15,
                     ),
                   ),
-                  const SizedBox(width: 6),
+                  const ZGap.horizontal(ZSpace.xs),
                   Text.rich(
                     TextSpan(
                       children: [
@@ -230,7 +240,7 @@ class WideStatusBar extends StatelessWidget {
                         const TextSpan(text: 'errada'),
                       ],
                     ),
-                    style: const TextStyle(fontSize: 13.5, color: kInk),
+                    style: context.zt.text.caption,
                   ),
                 ],
               ),
@@ -241,7 +251,7 @@ class WideStatusBar extends StatelessWidget {
     );
   }
 
-  Widget _counter(Color color, int count, String label) {
+  Widget _counter(BuildContext context, Color color, int count, String label) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -250,7 +260,7 @@ class WideStatusBar extends StatelessWidget {
           height: 10,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: 6),
+        const ZGap.horizontal(ZSpace.xs),
         Text.rich(
           TextSpan(
             children: [
@@ -261,7 +271,7 @@ class WideStatusBar extends StatelessWidget {
               TextSpan(text: label),
             ],
           ),
-          style: const TextStyle(fontSize: 13.5, color: kInk),
+          style: context.zt.text.caption,
         ),
       ],
     );
@@ -283,7 +293,7 @@ class WidePageArrow extends StatelessWidget {
     return IconButton(
       tooltip: label,
       onPressed: null,
-      disabledColor: kInkMuted,
+      disabledColor: context.zt.colors.inkMuted,
       icon: Icon(icon, size: 24),
     );
   }
@@ -335,10 +345,10 @@ class WideTransportBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 72,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      decoration: const BoxDecoration(
-        color: kPanelSideBg,
-        border: Border(top: BorderSide(color: kBorderPanel)),
+      padding: EdgeInsets.symmetric(horizontal: context.zt.space.l),
+      decoration: BoxDecoration(
+        color: context.zt.colors.panelSide,
+        border: Border(top: BorderSide(color: context.zt.colors.borderPanel)),
       ),
       child: Row(
         children: [
@@ -346,7 +356,7 @@ class WideTransportBar extends StatelessWidget {
             tooltip: playing ? 'Pausar' : 'Tocar',
             onPressed: onPlayPause,
             style: IconButton.styleFrom(
-              backgroundColor: kAccent,
+              backgroundColor: context.zt.colors.accent,
               minimumSize: const Size(48, 48),
             ),
             icon: Icon(playing ? Icons.pause : Icons.play_arrow),
@@ -354,14 +364,14 @@ class WideTransportBar extends StatelessWidget {
           IconButton(
             tooltip: 'Parar',
             onPressed: onStop,
-            color: kIconQuiet,
+            color: context.zt.colors.iconQuiet,
             icon: const Icon(Icons.stop_rounded, size: 22),
           ),
-          const SizedBox(width: 12),
+          const ZGap.horizontal(ZSpace.m),
           Expanded(child: _progress(context)),
-          const SizedBox(width: 20),
-          _tempoStepper(),
-          const SizedBox(width: 12),
+          const ZGap.horizontal(ZSpace.l),
+          _tempoStepper(context),
+          const ZGap.horizontal(ZSpace.m),
           Segmented<Hand>(
             value: hand,
             options: Hand.values,
@@ -369,18 +379,20 @@ class WideTransportBar extends StatelessWidget {
             onChanged: onHandChanged,
             stretch: false,
           ),
-          const SizedBox(width: 12),
-          _modeDropdown(),
-          const SizedBox(width: 12),
+          const ZGap.horizontal(ZSpace.m),
+          _modeDropdown(context),
+          const ZGap.horizontal(ZSpace.m),
           Row(
             children: [
               _toggleIcon(
+                context,
                 icon: Icons.repeat,
                 tooltip: 'Repetir trecho A-B',
                 active: repeatAB,
                 onTap: () => onRepeatABChanged(!repeatAB),
               ),
               _toggleIcon(
+                context,
                 icon: Icons.av_timer,
                 tooltip: 'Metrônomo',
                 active: metronome,
@@ -410,28 +422,25 @@ class WideTransportBar extends StatelessWidget {
                   children: [
                     TextSpan(
                       text: 'Compasso $measure ',
-                      style: const TextStyle(
-                        color: kInk,
+                      style: context.zt.text.captionSmall.copyWith(
+                        color: context.zt.colors.ink,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     TextSpan(text: 'de $totalMeasures'),
                   ],
                 ),
-                style: const TextStyle(fontSize: 12.5, color: kInkCaption),
+                style: context.zt.text.captionSmall,
               ),
-              const Text(
-                'página 1 de 1',
-                style: TextStyle(fontSize: 12.5, color: kInkCaption),
-              ),
+              Text('página 1 de 1', style: context.zt.text.captionSmall),
             ],
           ),
-          const SizedBox(height: 6),
+          const ZGap(ZSpace.xs),
           LayoutBuilder(
             builder: (context, constraints) {
               final x = constraints.maxWidth * fraction;
               return SizedBox(
-                height: 16,
+                height: context.zt.space.l,
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
@@ -442,8 +451,10 @@ class WideTransportBar extends StatelessWidget {
                       child: Container(
                         height: 6,
                         decoration: BoxDecoration(
-                          color: kBorderPanel,
-                          borderRadius: BorderRadius.circular(3),
+                          color: context.zt.colors.borderPanel,
+                          borderRadius: BorderRadius.circular(
+                            context.zt.radius.pill,
+                          ),
                         ),
                       ),
                     ),
@@ -454,8 +465,10 @@ class WideTransportBar extends StatelessWidget {
                       child: Container(
                         height: 6,
                         decoration: BoxDecoration(
-                          color: kAccent,
-                          borderRadius: BorderRadius.circular(3),
+                          color: context.zt.colors.accent,
+                          borderRadius: BorderRadius.circular(
+                            context.zt.radius.pill,
+                          ),
                         ),
                       ),
                     ),
@@ -466,9 +479,12 @@ class WideTransportBar extends StatelessWidget {
                         width: 16,
                         height: 16,
                         decoration: BoxDecoration(
-                          color: kSurface,
+                          color: context.zt.colors.surface,
                           shape: BoxShape.circle,
-                          border: Border.all(color: kAccent, width: 2),
+                          border: Border.all(
+                            color: context.zt.colors.accent,
+                            width: 2,
+                          ),
                         ),
                       ),
                     ),
@@ -482,45 +498,36 @@ class WideTransportBar extends StatelessWidget {
     );
   }
 
-  Widget _tempoStepper() {
+  Widget _tempoStepper(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
           tooltip: 'Mais devagar',
           onPressed: () => onTempoStep(-5),
-          color: kIconQuiet,
+          color: context.zt.colors.iconQuiet,
           icon: const Icon(Icons.remove, size: 18),
         ),
         SizedBox(
           width: 56,
           child: Column(
             children: [
-              Text(
-                '$tempoPercent%',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const Text(
-                'andamento',
-                style: TextStyle(fontSize: 11, color: kInkCaption),
-              ),
+              Text('$tempoPercent%', style: context.zt.text.bodyStrong),
+              Text('andamento', style: context.zt.text.captionSmall),
             ],
           ),
         ),
         IconButton(
           tooltip: 'Mais depressa',
           onPressed: () => onTempoStep(5),
-          color: kIconQuiet,
+          color: context.zt.colors.iconQuiet,
           icon: const Icon(Icons.add, size: 18),
         ),
       ],
     );
   }
 
-  Widget _modeDropdown() {
+  Widget _modeDropdown(BuildContext context) {
     return PopupMenuButton<PracticeMode>(
       tooltip: 'Modo de estudo',
       onSelected: onModeChanged,
@@ -530,28 +537,38 @@ class WideTransportBar extends StatelessWidget {
       ],
       child: Container(
         height: 42,
-        padding: const EdgeInsets.only(left: 14, right: 10),
+        padding: EdgeInsets.only(
+          left: context.zt.space.m,
+          right: context.zt.space.s,
+        ),
         decoration: BoxDecoration(
-          border: Border.all(color: kBorder),
-          borderRadius: BorderRadius.circular(10),
-          color: kSurface,
+          border: Border.all(color: context.zt.colors.border),
+          borderRadius: BorderRadius.circular(context.zt.radius.s),
+          color: context.zt.colors.surface,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               mode.label,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+              style: context.zt.text.caption.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
             ),
-            const SizedBox(width: 6),
-            const Icon(Icons.keyboard_arrow_down, size: 16, color: kInk),
+            const ZGap.horizontal(ZSpace.xs),
+            Icon(
+              Icons.keyboard_arrow_down,
+              size: 16,
+              color: context.zt.colors.ink,
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _toggleIcon({
+  Widget _toggleIcon(
+    BuildContext context, {
     required IconData icon,
     required String tooltip,
     required bool active,
@@ -561,10 +578,12 @@ class WideTransportBar extends StatelessWidget {
       tooltip: tooltip,
       onPressed: onTap,
       isSelected: active,
-      color: kIconQuiet,
-      selectedIcon: Icon(icon, color: kAccent),
+      color: context.zt.colors.iconQuiet,
+      selectedIcon: Icon(icon, color: context.zt.colors.accent),
       style: IconButton.styleFrom(
-        backgroundColor: active ? kAccentSoftBg : Colors.transparent,
+        backgroundColor: active
+            ? context.zt.colors.accentSoft
+            : Colors.transparent,
       ),
       icon: Icon(icon),
     );

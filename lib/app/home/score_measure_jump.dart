@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zywny_comum/ui/side_panel.dart';
+import 'package:zywny_ui/zywny_ui.dart';
 
 /// A folha "Ir para o compasso" (U07): devolve o compasso escolhido, ou `null`
 /// se a pessoa desistiu. [target] é o compasso em que a folha abre e [total]
@@ -23,6 +24,7 @@ Future<int?> pickMeasureJump(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ...measureJumpControls(
+              context,
               chosen,
               total,
               (v) => setSheetState(() => chosen = v),
@@ -41,13 +43,14 @@ Future<int?> pickMeasureJump(
 /// O aviso "Ir para o compasso N de T" e o deslizador do compasso (o que o
 /// botão "Ir" toca). [onChanged] recebe o compasso escolhido.
 List<Widget> measureJumpControls(
+  BuildContext context,
   int target,
   int total,
   ValueChanged<int> onChanged,
 ) => [
   Text(
     'Ir para o compasso $target de $total',
-    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+    style: context.zt.text.bodyStrong,
   ),
   Slider(
     value: target.toDouble(),

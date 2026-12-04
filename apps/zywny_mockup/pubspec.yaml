@@ -20,6 +20,9 @@ dependencies:
     path: ../../../zywny-comum/packages/zywny_bloc
   zywny_clock:
     path: ../../../zywny-comum/packages/zywny_clock
+  # Design system (DS00): tokens, ZGap e `context.zt` (DS13).
+  zywny_ui:
+    path: ../../../zywny-comum/packages/zywny_ui
 
 dev_dependencies:
   flutter_test:

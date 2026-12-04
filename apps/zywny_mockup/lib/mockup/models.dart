@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zywny_comum/ui/theme.dart';
+import 'package:zywny_ui/zywny_ui.dart';
 
 /// Uma partitura da biblioteca (mockup — sem leitura de arquivo real).
 class Piece {
@@ -191,9 +191,11 @@ String whenStudied(int? daysAgo) {
 
 /// Cor da pontuação — mesma faixa do artboard (`band()`), com um cinza
 /// diferente para "nunca estudada" (bolinha) e para nota baixa (texto).
+/// Sem BuildContext aqui (lógica pura): lê a paleta clássica, os mesmos
+/// valores dos tokens.
 Color scoreBandColor(int? score) {
-  if (score == null) return kScoreNeverColor;
-  if (score >= 85) return kGoodColor;
-  if (score >= 60) return kOkColor;
-  return kLowScoreColor;
+  if (score == null) return ZClassicPalette.scoreNever;
+  if (score >= 85) return ZClassicPalette.good;
+  if (score >= 60) return ZClassicPalette.ok;
+  return ZClassicPalette.lowScore;
 }

@@ -54,8 +54,8 @@ import 'package:zywny_comum/ui/device_kind.dart';
 import 'package:zywny_comum/ui/score_paging.dart';
 import 'package:zywny_comum/settings/effective_transposition.dart';
 import 'package:zywny_comum/ui/side_panel.dart';
-import 'package:zywny_comum/ui/theme.dart';
 import 'package:zywny_comum/ui/transpose_widgets.dart';
+import 'package:zywny_ui/zywny_ui.dart';
 import 'package:zywny_diag/diag_log.dart';
 import 'package:zywny_library/library_package.dart' show LibraryTerm;
 import 'package:zywny_library/piece.dart';
@@ -1002,12 +1002,12 @@ class _ScoreHomePageState extends State<ScoreHomePage> {
   /// qualquer largura): a partitura ocupa tudo, com a barra lateral de 84 px
   /// à direita; o resto (andamento, mão, modo, tamanho, som…) fica na
   /// gaveta ⋯.
-  Widget _buildPhoneBody() => Stack(
+  Widget _buildPhoneBody(BuildContext context) => Stack(
     children: [
       SafeArea(
         child: Row(
           children: [
-            Expanded(child: _phoneScoreColumn()),
+            Expanded(child: _phoneScoreColumn(context)),
             _phoneRailRegion(),
           ],
         ),
@@ -1027,8 +1027,8 @@ class _ScoreHomePageState extends State<ScoreHomePage> {
 
   /// A coluna da partitura no celular: a barra de título, a caixa da partitura
   /// (com o tour) e, em debug, o painel do som.
-  Widget _phoneScoreColumn() => ColoredBox(
-    color: kSurface,
+  Widget _phoneScoreColumn(BuildContext context) => ColoredBox(
+    color: context.zt.colors.surface,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1081,7 +1081,8 @@ class _ScoreHomePageState extends State<ScoreHomePage> {
   /// Um painel da partitura (layout, configurações gerais, monitor MIDI):
   /// entra pela direita, na mesma casca das gavetas — o monitor também, que
   /// antes abria à esquerda (U18).
-  Widget _scorePanel({
+  Widget _scorePanel(
+    BuildContext context, {
     required BoxConstraints constraints,
     required Widget child,
   }) {
@@ -1091,7 +1092,7 @@ class _ScoreHomePageState extends State<ScoreHomePage> {
       bottom: 0,
       width: math.min(kPhoneSidePanelWidth, constraints.maxWidth * 0.6),
       child: Material(
-        color: kSurface,
+        color: context.zt.colors.surface,
         elevation: 8,
         child: SafeArea(left: false, child: ClipRect(child: child)),
       ),
@@ -1119,9 +1120,10 @@ class _ScoreHomePageState extends State<ScoreHomePage> {
             final document = _session.document;
             final hasPage = document != null && document.pages.isNotEmpty;
             return _scoreStack(
+              context,
               constraints,
               hasPage: hasPage,
-              content: _scoreContent(constraints, document),
+              content: _scoreContent(context, constraints, document),
             );
           },
         );
@@ -1131,8 +1133,14 @@ class _ScoreHomePageState extends State<ScoreHomePage> {
 
   /// O que vai na caixa da partitura: a página, com a vista, ou (enquanto o
   /// hino não está gravado) o texto de espera ou o motivo de não ter aberto.
-  Widget _scoreContent(BoxConstraints constraints, VsbDocument? document) {
-    if (document == null || document.pages.isEmpty) return _scorePlaceholder();
+  Widget _scoreContent(
+    BuildContext context,
+    BoxConstraints constraints,
+    VsbDocument? document,
+  ) {
+    if (document == null || document.pages.isEmpty) {
+      return _scorePlaceholder(context);
+    }
     return BlocBuilder<PlaybackCubit, PlaybackState>(
       builder: (context, _) => BlocBuilder<TrailRunnerCubit, TrailRunnerState>(
         builder: (context, _) => BlocBuilder<SettingsCubit, SettingsState>(
@@ -1173,7 +1181,8 @@ class _ScoreHomePageState extends State<ScoreHomePage> {
                   _playback.player == null
               ? const []
               : allMeasureIds(_playback.player!),
-          overlayBuilder: (_, id, rect) => measureOverlay(_runner, id, rect),
+          overlayBuilder: (context, id, rect) =>
+              measureOverlay(context, _runner, id, rect),
           overlayUniformHeight: true,
           haloSigmaScale: _haloWidth,
           barColor: _barColor,
@@ -1191,7 +1200,7 @@ class _ScoreHomePageState extends State<ScoreHomePage> {
 
   /// Sem página: a barra de progresso corre em cima enquanto o hino é gravado;
   /// se a gravação falhar, o motivo fica à vista.
-  Widget _scorePlaceholder() => Center(
+  Widget _scorePlaceholder(BuildContext context) => Center(
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 64),
       child: Text(
@@ -1201,7 +1210,9 @@ class _ScoreHomePageState extends State<ScoreHomePage> {
           null => _scoreName,
         },
         textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 15, color: kInkCaption),
+        style: context.zt.text.body.copyWith(
+          color: context.zt.colors.inkCaption,
+        ),
       ),
     ),
   );
@@ -1210,6 +1221,7 @@ class _ScoreHomePageState extends State<ScoreHomePage> {
   /// a barra de carregamento, o passador de páginas, o aviso do teclado e os
   /// painéis abertos. Tudo isso fica por cima, sem mudar a caixa.
   Widget _scoreStack(
+    BuildContext context,
     BoxConstraints constraints, {
     required bool hasPage,
     required Widget content,
@@ -1261,7 +1273,7 @@ class _ScoreHomePageState extends State<ScoreHomePage> {
             clock: widget.clock,
           ),
         ),
-        Positioned.fill(child: _panelsRegion(constraints)),
+        Positioned.fill(child: _panelsRegion(context, constraints)),
       ],
     );
   }
@@ -1284,77 +1296,84 @@ class _ScoreHomePageState extends State<ScoreHomePage> {
   /// Os painéis abertos sobre a partitura: o monitor do MIDI e, um de cada vez,
   /// o do layout ou o geral. A pilha é a da região (um `Positioned` precisa
   /// ser filho direto de uma `Stack`).
-  Widget _panelsRegion(BoxConstraints constraints) =>
+  Widget _panelsRegion(BuildContext context, BoxConstraints constraints) =>
       BlocBuilder<HomePanelsCubit, HomePanelsState>(
         builder: (context, panels) => Stack(
           children: [
-            if (panels.midi) _midiPanel(constraints),
+            if (panels.midi) _midiPanel(context, constraints),
             if (panels.layout)
-              _layoutPanel(constraints)
+              _layoutPanel(context, constraints)
             else if (panels.general)
-              _generalPanel(constraints),
+              _generalPanel(context, constraints),
           ],
         ),
       );
 
-  Widget _midiPanel(BoxConstraints constraints) => _scorePanel(
-    constraints: constraints,
-    child: BlocBuilder<TrailRunnerCubit, TrailRunnerState>(
-      builder: (context, _) => MidiMonitorPanel(
-        deviceManager: _midiDeviceManager,
-        input: _midiInput,
-        onClose: _panels.closeMidi,
-        wrong: _runner.practice?.wrongView,
-        heldPitchOf: (r) => _pitchFrame.writtenFromReceived(r),
-      ),
-    ),
-  );
-
-  Widget _layoutPanel(BoxConstraints constraints) => _scorePanel(
-    constraints: constraints,
-    child: BlocBuilder<ScoreRenderCubit, ScoreRenderState>(
-      builder: (context, _) => LayoutPanel(
-        values: _session.layout,
-        pageFitsBox: _session.pageFitsBox,
-        fittedPage: _session.fittedPage,
-        onChanged: _session.setLayoutValue,
-        onCommit: _commitLayout,
-        onFitChanged: (v) {
-          _session.setPageFitsBox(v);
-          _commitLayout();
-        },
-        onReset: _resetLayout,
-        onCopy: _copyOptions,
-        onClose: _panels.closeLayout,
-        zoomSection: scoreZoomable
-            ? zoomControls(_view, () => _viewport)
-            : null,
-      ),
-    ),
-  );
-
-  Widget _generalPanel(BoxConstraints constraints) => _scorePanel(
-    constraints: constraints,
-    child: BlocBuilder<SoundOutputCubit, SoundOutputState>(
-      builder: (context, _) => BlocBuilder<TrailRunnerCubit, TrailRunnerState>(
-        builder: (context, _) => GeneralSettingsPanel(
-          settings: _settings,
-          midiDeviceManager: _midiDeviceManager,
-          clock: widget.clock,
-          customSoundFont: _sound.customSoundFont,
-          authStore: widget.authStore,
-          onChooseSoundFont: () => unawaited(_sound.chooseSoundFont()),
-          onResetSoundFont: () => unawaited(_sound.resetSoundFont()),
-          onClose: _panels.closeGeneral,
-          onTutorial: () {
-            _panels.closeGeneral();
-            unawaited(_runTour());
-          },
-          live: _liveSettingsActions(),
+  Widget _midiPanel(BuildContext context, BoxConstraints constraints) =>
+      _scorePanel(
+        context,
+        constraints: constraints,
+        child: BlocBuilder<TrailRunnerCubit, TrailRunnerState>(
+          builder: (context, _) => MidiMonitorPanel(
+            deviceManager: _midiDeviceManager,
+            input: _midiInput,
+            onClose: _panels.closeMidi,
+            wrong: _runner.practice?.wrongView,
+            heldPitchOf: (r) => _pitchFrame.writtenFromReceived(r),
+          ),
         ),
-      ),
-    ),
-  );
+      );
+
+  Widget _layoutPanel(BuildContext context, BoxConstraints constraints) =>
+      _scorePanel(
+        context,
+        constraints: constraints,
+        child: BlocBuilder<ScoreRenderCubit, ScoreRenderState>(
+          builder: (context, _) => LayoutPanel(
+            values: _session.layout,
+            pageFitsBox: _session.pageFitsBox,
+            fittedPage: _session.fittedPage,
+            onChanged: _session.setLayoutValue,
+            onCommit: _commitLayout,
+            onFitChanged: (v) {
+              _session.setPageFitsBox(v);
+              _commitLayout();
+            },
+            onReset: _resetLayout,
+            onCopy: _copyOptions,
+            onClose: _panels.closeLayout,
+            zoomSection: scoreZoomable
+                ? zoomControls(_view, () => _viewport)
+                : null,
+          ),
+        ),
+      );
+
+  Widget _generalPanel(BuildContext context, BoxConstraints constraints) =>
+      _scorePanel(
+        context,
+        constraints: constraints,
+        child: BlocBuilder<SoundOutputCubit, SoundOutputState>(
+          builder: (context, _) =>
+              BlocBuilder<TrailRunnerCubit, TrailRunnerState>(
+                builder: (context, _) => GeneralSettingsPanel(
+                  settings: _settings,
+                  midiDeviceManager: _midiDeviceManager,
+                  clock: widget.clock,
+                  customSoundFont: _sound.customSoundFont,
+                  authStore: widget.authStore,
+                  onChooseSoundFont: () => unawaited(_sound.chooseSoundFont()),
+                  onResetSoundFont: () => unawaited(_sound.resetSoundFont()),
+                  onClose: _panels.closeGeneral,
+                  onTutorial: () {
+                    _panels.closeGeneral();
+                    unawaited(_runTour());
+                  },
+                  live: _liveSettingsActions(),
+                ),
+              ),
+        ),
+      );
 
   /// As ações ao vivo do painel geral (o som, o monitor, a calibração e o
   /// painel do MIDI), que valem sem fechar a tela.
@@ -1399,7 +1418,10 @@ class _ScoreHomePageState extends State<ScoreHomePage> {
             if (didPop) return;
             _panels.closeAll();
           },
-          child: Scaffold(backgroundColor: kSurface, body: _buildPhoneBody()),
+          child: Scaffold(
+            backgroundColor: context.zt.colors.surface,
+            body: _buildPhoneBody(context),
+          ),
         ),
       );
 }

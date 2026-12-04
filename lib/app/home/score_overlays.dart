@@ -4,7 +4,7 @@ import 'package:zywny/app/trail_runner_cubit.dart';
 import 'package:zywny_comum/practice/practice_colors.dart';
 import 'package:zywny_comum/settings/settings_state.dart';
 import 'package:zywny_comum/ui/practice_legend.dart';
-import 'package:zywny_comum/ui/theme.dart';
+import 'package:zywny_ui/zywny_ui.dart';
 
 /// A legenda das cores do treino, com as do aluno (U08): a da gaveta da
 /// trilha e a do resumo.
@@ -23,22 +23,28 @@ Iterable<String> allMeasureIds(ScorePlayer player) => {
 
 /// O que a partitura pinta sobre cada compasso: os erros da última passagem,
 /// o véu fora do trecho da etapa e o fundo azul do trecho.
-Widget? measureOverlay(TrailRunnerCubit runner, String id, Rect rect) {
+Widget? measureOverlay(
+  BuildContext context,
+  TrailRunnerCubit runner,
+  String id,
+  Rect rect,
+) {
+  final colors = context.zt.colors;
   // Erros da última passagem: um fundo vermelho leve sobre o compasso.
   if (runner.errorMeasureIds.contains(id)) {
     return IgnorePointer(
-      child: ColoredBox(color: kBadColor.withValues(alpha: 0.12)),
+      child: ColoredBox(color: colors.bad.withValues(alpha: 0.12)),
     );
   }
   if (runner.markedIds().isEmpty) return null;
   if (!runner.isMarked(id)) {
     return IgnorePointer(
-      child: ColoredBox(color: kSurface.withValues(alpha: 0.55)),
+      child: ColoredBox(color: colors.surface.withValues(alpha: 0.55)),
     );
   }
   if (runner.trail?.running ?? false) return null;
   // Compassos do trecho: fundo azul leve, sem barra na base.
   return IgnorePointer(
-    child: ColoredBox(color: kAccent.withValues(alpha: 0.10)),
+    child: ColoredBox(color: colors.accent.withValues(alpha: 0.10)),
   );
 }

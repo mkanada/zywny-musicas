@@ -14,9 +14,9 @@ import 'package:zywny_comum/settings/settings_cubit.dart';
 import 'package:zywny_comum/trail/trail_stage.dart' show kTrailMinMeasures;
 import 'package:zywny_comum/trail/trail_widgets.dart';
 import 'package:zywny_comum/ui/phone_chrome.dart';
-import 'package:zywny_comum/ui/theme.dart';
 import 'package:zywny_comum/ui/transpose_widgets.dart';
 import 'package:zywny_library/library_package.dart' show LibraryTerm;
+import 'package:zywny_ui/zywny_ui.dart';
 
 /// A gaveta "⋯" do celular: modo, mão, andamento, a trilha, o trecho, a
 /// partitura e as configurações gerais. Cada seção lê os Cubits de que
@@ -71,11 +71,13 @@ class ScoreOptionsDrawer extends StatelessWidget {
   Widget build(BuildContext context) =>
       BlocBuilder<ScoreModeCubit, ScoreModeState>(
         builder: (context, mode) => BlocBuilder<PlaybackCubit, PlaybackState>(
-          builder: (context, _) => BlocBuilder<TrailRunnerCubit, TrailRunnerState>(
-            builder: (context, _) => BlocBuilder<SettingsCubit, SettingsState>(
-              builder: (context, _) => _shell(context, mode),
-            ),
-          ),
+          builder: (context, _) =>
+              BlocBuilder<TrailRunnerCubit, TrailRunnerState>(
+                builder: (context, _) =>
+                    BlocBuilder<SettingsCubit, SettingsState>(
+                      builder: (context, _) => _shell(context, mode),
+                    ),
+              ),
         ),
       );
 
@@ -116,10 +118,7 @@ class ScoreOptionsDrawer extends StatelessWidget {
         PhoneActionRow(
           icon: Icons.settings_outlined,
           label: 'Configurações gerais',
-          trailing: const Text(
-            'som, MIDI, cores',
-            style: TextStyle(fontSize: 13, color: kInkCaption),
-          ),
+          trailing: Text('som, MIDI, cores', style: context.zt.text.caption),
           onTap: panels.openGeneral,
         ),
       ],
@@ -163,33 +162,34 @@ class _TrainingSection extends StatelessWidget {
   final VoidCallback onOpenLoopSheet;
 
   @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<SettingsCubit, SettingsState>(
-        builder: (context, settings) => BlocBuilder<PlaybackCubit, PlaybackState>(
-          builder: (context, _) {
-            final playback = context.read<PlaybackCubit>();
-            final loop = playback.loop;
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const PhoneSectionLabel('TREINO'),
-                PhoneToggleRow(
-                  label: 'Metrônomo (com som)',
-                  value: settings.metronomeOn,
-                  onChanged: (_) => playback.toggleMetronome(),
-                ),
-                PhoneActionRow(
-                  icon: Icons.repeat,
-                  label: loop == null
-                      ? 'Repetir um trecho'
-                      : 'Trecho: compassos ${loop.a + 1}–${loop.b + 1} — mudar',
-                  onTap: playback.player == null ? null : onOpenLoopSheet,
-                ),
-              ],
-            );
-          },
-        ),
-      );
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<SettingsCubit, SettingsState>(
+    builder: (context, settings) => BlocBuilder<PlaybackCubit, PlaybackState>(
+      builder: (context, _) {
+        final playback = context.read<PlaybackCubit>();
+        final loop = playback.loop;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const PhoneSectionLabel('TREINO'),
+            PhoneToggleRow(
+              label: 'Metrônomo (com som)',
+              value: settings.metronomeOn,
+              onChanged: (_) => playback.toggleMetronome(),
+            ),
+            PhoneActionRow(
+              icon: Icons.repeat,
+              label: loop == null
+                  ? 'Repetir um trecho'
+                  : 'Trecho: compassos ${loop.a + 1}–${loop.b + 1} — mudar',
+              onTap: playback.player == null ? null : onOpenLoopSheet,
+            ),
+          ],
+        );
+      },
+    ),
+  );
 }
 
 /// A transposição do hino ("Transpor", Q08): sem acidentes, o tom escolhido
@@ -241,39 +241,36 @@ class _CutSection extends StatelessWidget {
   final Future<bool> Function() confirmNewCut;
 
   @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<TrailRunnerCubit, TrailRunnerState>(
-        builder: (context, _) => BlocBuilder<SettingsCubit, SettingsState>(
-          builder: (context, settings) {
-            final runner = context.read<TrailRunnerCubit>();
-            final general = settings.trailMeasures;
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                PhoneSectionLabel('${term.este} ${term.singular}'.toUpperCase()),
-                PhoneToggleRow(
-                  label: 'Trechos de $general compassos (padrão)',
-                  value: runner.pieceN == null,
-                  onChanged: (v) => unawaited(
-                    runner.setPieceN(
-                      v ? null : general,
-                      confirm: confirmNewCut,
-                    ),
-                  ),
-                ),
-                if (runner.pieceN case final pieceN?)
-                  TrailNSelector(
-                    value: pieceN,
-                    max: _trailMaxN(runner),
-                    onChanged: (v) => unawaited(
-                      runner.setPieceN(v, confirm: confirmNewCut),
-                    ),
-                  ),
-              ],
-            );
-          },
-        ),
-      );
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<TrailRunnerCubit, TrailRunnerState>(
+    builder: (context, _) => BlocBuilder<SettingsCubit, SettingsState>(
+      builder: (context, settings) {
+        final runner = context.read<TrailRunnerCubit>();
+        final general = settings.trailMeasures;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PhoneSectionLabel('${term.este} ${term.singular}'.toUpperCase()),
+            PhoneToggleRow(
+              label: 'Trechos de $general compassos (padrão)',
+              value: runner.pieceN == null,
+              onChanged: (v) => unawaited(
+                runner.setPieceN(v ? null : general, confirm: confirmNewCut),
+              ),
+            ),
+            if (runner.pieceN case final pieceN?)
+              TrailNSelector(
+                value: pieceN,
+                max: _trailMaxN(runner),
+                onChanged: (v) =>
+                    unawaited(runner.setPieceN(v, confirm: confirmNewCut)),
+              ),
+          ],
+        );
+      },
+    ),
+  );
 
   /// Maior N que o controle do hino oferece: 20, ou os compassos lógicos.
   int _trailMaxN(TrailRunnerCubit runner) {
@@ -329,7 +326,7 @@ class _ScoreSection extends StatelessWidget {
                 onTap: index > 0 && !session.busy ? onPreviousPage : null,
                 trailing: Text(
                   count == 0 ? '—' : '${index + 1} / $count',
-                  style: const TextStyle(fontSize: 13, color: kInkCaption),
+                  style: context.zt.text.caption,
                 ),
               ),
               PhoneActionRow(

@@ -39,7 +39,7 @@ import 'package:zywny/app/web_drop.dart';
 import 'package:zywny/tutorial/library_tour.dart';
 import 'package:zywny/tutorial/tour.dart';
 import 'package:zywny/tutorial/tour_store.dart';
-import 'package:zywny_comum/ui/theme.dart';
+import 'package:zywny_ui/zywny_ui.dart';
 
 import 'package:zywny_library/library_cubit.dart';
 import 'package:zywny_library/library_keys.dart';
@@ -305,6 +305,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Bibliotecas'),
+        // Largura fixa do diálogo (400): sem degrau na escala para ela.
         content: SizedBox(
           width: 400,
           child: LibrariesSection(store: _libraries),
@@ -788,8 +789,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
       DiagScreen(name: 'biblioteca', child: _buildLibrary(context));
 
   Widget _buildLibrary(BuildContext context) {
+    final t = context.zt;
     return Scaffold(
-      backgroundColor: kLibraryCardBg,
+      backgroundColor: t.colors.card,
       // Fundo claro: ícones escuros na barra de status.
       body: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.dark,
@@ -822,6 +824,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   Widget _body() {
     final sideBySide = _sideBySide(MediaQuery.sizeOf(context));
+    final t = context.zt;
     return SizedBox.expand(
       child: SafeArea(
         bottom: false,
@@ -831,10 +834,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
           // um celular deitado com folga).
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              maxWidth: sideBySide ? _kSideBySideMaxWidth : 720,
+              maxWidth: sideBySide
+                  ? _kSideBySideMaxWidth
+                  : t.layout.maxContentWidth,
             ),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              padding: EdgeInsets.fromLTRB(t.space.l, t.space.m, t.space.l, 0),
               child: _listas(_screen.state.catalogo, sideBySide),
             ),
           ),
@@ -886,7 +891,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _header(catalog),
-        const SizedBox(height: 14),
+        const ZGap(ZSpace.m),
         Expanded(
           child: noLibrary
               ? _noLibraryCard()
@@ -897,18 +902,18 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       Expanded(child: _catalogWaiting(catalogError))
                     else ...[
                       _searchField(catalog.numbered),
-                      const SizedBox(height: 14),
+                      const ZGap(ZSpace.m),
                       if (_continuing(_effectivePieces(catalog))
                           case final piece?) ...[
                         _continueCard(piece, catalog.term),
-                        const SizedBox(height: 14),
+                        const ZGap(ZSpace.m),
                       ] else if (_screen.state.progressoCarregado) ...[
                         // Primeiro uso: o mesmo lugar do "Continuar" diz por onde começar.
                         _startCard(catalog.term),
-                        const SizedBox(height: 14),
+                        const ZGap(ZSpace.m),
                       ],
                       _sortChips(catalog.numbered),
-                      const SizedBox(height: 4),
+                      const ZGap(ZSpace.xs),
                       Expanded(child: _list(catalog)),
                     ],
                   ],
@@ -939,7 +944,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
             ),
             child: _shortcutsColumn(catalog, noLibrary, bottomInset),
           ),
-          const SizedBox(width: 20),
+          const ZGap.horizontal(ZSpace.l),
           Expanded(child: _listColumn(catalog, noLibrary, catalogo.falhou)),
         ],
       ),
@@ -959,20 +964,20 @@ class _LibraryScreenState extends State<LibraryScreen> {
       children: [
         // Da altura da barra da direita: os dois topos alinham.
         SizedBox(
-          height: 48,
+          height: context.zt.layout.minTouchTarget,
           child: Align(
             alignment: Alignment.centerLeft,
             child: _headerTitle(catalog),
           ),
         ),
-        const SizedBox(height: 12),
+        const ZGap(ZSpace.m),
         if (!noLibrary && catalog != null) ...[
           if (_continuing(_effectivePieces(catalog)) case final piece?) ...[
             _continueCard(piece, catalog.term),
-            const SizedBox(height: 12),
+            const ZGap(ZSpace.m),
           ] else if (_screen.state.progressoCarregado) ...[
             _startCard(catalog.term),
-            const SizedBox(height: 12),
+            const ZGap(ZSpace.m),
           ],
           _sortChips(catalog.numbered, wrapped: true),
         ],
@@ -982,48 +987,48 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   /// A coluna da direita, lado a lado: a busca e as ações, e embaixo a lista
   /// (ou o cartão de instalar, ou a espera pelo catálogo).
-  Widget _listColumn(
-    PieceCatalog? catalog,
-    bool noLibrary,
-    bool catalogError,
-  ) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Row(
-        children: [
-          if (catalog != null && !noLibrary)
-            Expanded(child: _searchField(catalog.numbered))
-          else
-            const Spacer(),
-          const SizedBox(width: 4),
-          ..._headerActions(),
-        ],
-      ),
-      const SizedBox(height: 6),
-      Expanded(
-        child: noLibrary
-            // No alto, na linha da busca: os 6 dp são a folga a mais
-            // sob o título, à esquerda.
-            ? SingleChildScrollView(
-                padding: const EdgeInsets.only(top: 6),
-                child: _installCard(),
-              )
-            : catalog == null
-            ? _catalogWaiting(catalogError)
-            : _list(catalog),
-      ),
-    ],
-  );
+  Widget _listColumn(PieceCatalog? catalog, bool noLibrary, bool catalogError) {
+    final t = context.zt;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            if (catalog != null && !noLibrary)
+              Expanded(child: _searchField(catalog.numbered))
+            else
+              const Spacer(),
+            const ZGap.horizontal(ZSpace.xs),
+            ..._headerActions(),
+          ],
+        ),
+        const ZGap(ZSpace.xs),
+        Expanded(
+          child: noLibrary
+              // No alto, na linha da busca: o xs é a folga a mais
+              // sob o título, à esquerda.
+              ? SingleChildScrollView(
+                  padding: EdgeInsets.only(top: t.space.xs),
+                  child: _installCard(),
+                )
+              : catalog == null
+              ? _catalogWaiting(catalogError)
+              : _list(catalog),
+        ),
+      ],
+    );
+  }
 
   /// O catálogo ainda abre (roda) ou não abriu (erro).
   Widget _catalogWaiting(bool error) {
+    final t = context.zt;
     return Center(
       child: error
-          ? const Text(
+          ? Text(
               'Não consegui abrir a biblioteca.\n'
               'Instale-a de novo pelas configurações.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: kInkCaption),
+              style: t.text.caption,
             )
           : const CircularProgressIndicator(),
     );
@@ -1044,13 +1049,19 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 
   Widget _installCard() {
+    final t = context.zt;
     return Container(
       key: _tourKeys.install,
-      padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
+      padding: EdgeInsets.fromLTRB(
+        t.space.xl,
+        t.space.xl,
+        t.space.xl,
+        t.space.l,
+      ),
       decoration: BoxDecoration(
-        color: kSurface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kBorderSoft),
+        color: t.colors.surface,
+        borderRadius: BorderRadius.circular(t.radius.m),
+        border: Border.all(color: t.colors.borderSoft),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1059,9 +1070,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
           Text(
             'Instale uma biblioteca de músicas',
             textAlign: TextAlign.center,
-            style: serifDisplay(fontSize: 22),
+            style: t.text.title,
           ),
-          const SizedBox(height: 10),
+          const ZGap(ZSpace.s),
           Text(
             kIsWeb
                 ? 'O zywny não traz músicas. Elas chegam em bibliotecas: '
@@ -1070,11 +1081,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       'arquivos .zywny. No gerenciador de arquivos, toque no '
                       'arquivo e escolha “Abrir com” → zywny.',
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 14,
-              color: kInkCaption,
-              height: 1.4,
-            ),
+            style: t.text.caption.copyWith(height: 1.4),
           ),
         ],
       ),
@@ -1102,6 +1109,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   /// Nome e contagem numa linha só: um nome comprido de biblioteca corta a
   /// contagem primeiro, depois a si mesmo — nunca estoura.
   Widget _headerTitle(PieceCatalog? catalog) {
+    final t = context.zt;
     final title = switch (catalog) {
       final c? when c.hasLibrary => c.libraryName,
       _ => 'Músicas',
@@ -1112,12 +1120,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
     return Text.rich(
       TextSpan(
         children: [
-          TextSpan(text: title, style: serifDisplay(fontSize: 30)),
+          TextSpan(text: title, style: t.text.display),
           if (count.isNotEmpty)
-            TextSpan(
-              text: '  $count',
-              style: const TextStyle(fontSize: 13, color: kInkCaption),
-            ),
+            TextSpan(text: '  $count', style: t.text.caption),
         ],
       ),
       maxLines: 1,
@@ -1129,34 +1134,39 @@ class _LibraryScreenState extends State<LibraryScreen> {
   /// `.zywny` não se instala por aqui: ele chega pelo "Abrir com…" do
   /// sistema (ou, na web, solto na página). A troca de biblioteca só aparece
   /// com mais de uma instalada; com uma só, o diálogo informa.
-  List<Widget> _headerActions() => [
-    IconButton(
-      tooltip: 'Bibliotecas…',
-      onPressed: () => unawaited(_openLibraries()),
-      color: kIconQuiet,
-      icon: const Icon(Icons.library_books_outlined),
-    ),
-    IconButton(
-      tooltip: 'Importar MusicXML…',
-      onPressed: () => unawaited(_importMusicXml()),
-      color: kIconQuiet,
-      icon: const Icon(Icons.audio_file_outlined),
-    ),
-    IconButton(
-      key: _tourKeys.settings,
-      tooltip: 'Configurações gerais',
-      onPressed: () => unawaited(_openSettings()),
-      color: kIconQuiet,
-      icon: const Icon(Icons.settings_outlined),
-    ),
-    MidiStatusPill(key: _tourKeys.keyboard, deviceManager: _midi),
-  ];
+  List<Widget> _headerActions() {
+    final t = context.zt;
+    return [
+      IconButton(
+        tooltip: 'Bibliotecas…',
+        onPressed: () => unawaited(_openLibraries()),
+        color: t.colors.iconQuiet,
+        icon: const Icon(Icons.library_books_outlined),
+      ),
+      IconButton(
+        tooltip: 'Importar MusicXML…',
+        onPressed: () => unawaited(_importMusicXml()),
+        color: t.colors.iconQuiet,
+        icon: const Icon(Icons.audio_file_outlined),
+      ),
+      IconButton(
+        key: _tourKeys.settings,
+        tooltip: 'Configurações gerais',
+        onPressed: () => unawaited(_openSettings()),
+        color: t.colors.iconQuiet,
+        icon: const Icon(Icons.settings_outlined),
+      ),
+      MidiStatusPill(key: _tourKeys.keyboard, deviceManager: _midi),
+    ];
+  }
 
   Widget _searchField(bool numbered) {
+    final t = context.zt;
     OutlineInputBorder border(Color color) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(t.radius.m),
       borderSide: BorderSide(color: color),
     );
+    // Altura fixa do campo de busca (44): sem degrau na escala para ela.
     return SizedBox(
       key: _tourKeys.search,
       height: 44,
@@ -1164,29 +1174,29 @@ class _LibraryScreenState extends State<LibraryScreen> {
         controller: _searchController,
         onChanged: _screen.mudarBusca,
         textInputAction: TextInputAction.search,
-        style: const TextStyle(fontSize: 15),
+        style: t.text.body,
         decoration: InputDecoration(
           isDense: true,
           hintText: numbered
               ? 'Buscar número, título ou autor'
               : 'Buscar título ou autor',
-          hintStyle: const TextStyle(color: kInkCaption),
-          prefixIcon: const Icon(Icons.search, color: kInkCaption, size: 20),
+          hintStyle: t.text.caption,
+          prefixIcon: Icon(Icons.search, color: t.colors.inkCaption, size: 20),
           suffixIcon: _screen.state.busca.isEmpty
               ? null
               : IconButton(
                   tooltip: 'Limpar a busca',
                   onPressed: _clearSearch,
                   iconSize: 18,
-                  color: kInkCaption,
+                  color: t.colors.inkCaption,
                   icon: const Icon(Icons.close),
                 ),
           filled: true,
-          fillColor: kSurface,
-          contentPadding: const EdgeInsets.symmetric(vertical: 12),
-          border: border(kBorder),
-          enabledBorder: border(kBorder),
-          focusedBorder: border(kAccent),
+          fillColor: t.colors.surface,
+          contentPadding: EdgeInsets.symmetric(vertical: t.space.m),
+          border: border(t.colors.border),
+          enabledBorder: border(t.colors.border),
+          focusedBorder: border(t.colors.accent),
         ),
       ),
     );
@@ -1198,6 +1208,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 
   Widget _continueCard(Piece piece, LibraryTerm term) {
+    final t = context.zt;
     final progress = _progressOf(piece);
     final trail = _trailOf(piece);
     final started = trail.total > 0;
@@ -1215,11 +1226,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
     ].join(' · ');
     return Container(
       key: _tourKeys.start,
-      padding: const EdgeInsets.fromLTRB(18, 14, 14, 14),
+      padding: EdgeInsets.fromLTRB(t.space.l, t.space.m, t.space.m, t.space.m),
       decoration: BoxDecoration(
-        color: kSurface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kBorderSoft),
+        color: t.colors.surface,
+        borderRadius: BorderRadius.circular(t.radius.m),
+        border: Border.all(color: t.colors.borderSoft),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1228,15 +1239,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
           Row(
             children: [
               Expanded(child: _continueTexts(piece, stage, details)),
-              const SizedBox(width: 16),
+              const ZGap.horizontal(ZSpace.l),
               _continueButton(piece),
             ],
           ),
           // O progresso do hino na base do cartão.
-          if (started) ...[
-            const SizedBox(height: 10),
-            _continueProgress(trail),
-          ],
+          if (started) ...[const ZGap(ZSpace.s), _continueProgress(trail)],
         ],
       ),
     );
@@ -1244,63 +1252,64 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   /// As linhas do cartão "Continuar": o rótulo, o título, a etapa (se há uma)
   /// e os detalhes.
-  Widget _continueTexts(Piece piece, String? stage, String details) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      const Text(
-        'CONTINUAR',
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.7,
-          color: kAccent,
-        ),
-      ),
-      const SizedBox(height: 2),
-      Text(
-        piece.title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-          color: kInk,
-        ),
-      ),
-      if (stage != null)
+  Widget _continueTexts(Piece piece, String? stage, String details) {
+    final t = context.zt;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
         Text(
-          stage,
+          'CONTINUAR',
+          style: t.text.captionSmall.copyWith(
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.7,
+            color: t.colors.accent,
+          ),
+        ),
+        const ZGap(ZSpace.xxs),
+        Text(
+          piece.title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 13, color: kInk),
+          style: t.text.bodyStrong,
         ),
-      Text(
-        details,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 12, color: kInkCaption),
-      ),
-    ],
-  );
+        if (stage != null)
+          Text(
+            stage,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: t.text.caption.copyWith(color: t.colors.ink),
+          ),
+        Text(
+          details,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: t.text.captionSmall,
+        ),
+      ],
+    );
+  }
 
   /// O botão redondo que abre o hino onde ele parou.
-  Widget _continueButton(Piece piece) => Tooltip(
-    message: 'Continuar estudo',
-    child: Material(
-      color: kAccent,
-      shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: () => unawaited(_open(piece)),
-        child: const SizedBox(
-          width: 48,
-          height: 48,
-          child: Icon(Icons.play_arrow, color: Colors.white, size: 24),
+  Widget _continueButton(Piece piece) {
+    final t = context.zt;
+    return Tooltip(
+      message: 'Continuar estudo',
+      child: Material(
+        color: t.colors.accent,
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: () => unawaited(_open(piece)),
+          child: SizedBox(
+            width: t.layout.minTouchTarget,
+            height: t.layout.minTouchTarget,
+            child: Icon(Icons.play_arrow, color: t.colors.onAccent, size: 24),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   /// A barra do progresso da trilha do hino (o que já passou e o pulado).
   Widget _continueProgress(TrailProgress trail) => TrailProgressBar(
@@ -1324,38 +1333,34 @@ class _LibraryScreenState extends State<LibraryScreen> {
   /// Cartão de primeiro uso (U16): no lugar do "Continuar" enquanto nenhum
   /// hino foi aberto. Não bloqueia nada e some sozinho no primeiro hino.
   Widget _startCard(LibraryTerm term) {
+    final t = context.zt;
     return Container(
       key: _tourKeys.start,
-      padding: const EdgeInsets.fromLTRB(18, 14, 14, 14),
+      padding: EdgeInsets.fromLTRB(t.space.l, t.space.m, t.space.m, t.space.m),
       decoration: BoxDecoration(
-        color: kSurface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kBorderSoft),
+        color: t.colors.surface,
+        borderRadius: BorderRadius.circular(t.radius.m),
+        border: Border.all(color: t.colors.borderSoft),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
+          Text(
             'COMECE POR AQUI',
-            style: TextStyle(
-              fontSize: 12,
+            style: t.text.captionSmall.copyWith(
               fontWeight: FontWeight.w600,
               letterSpacing: 0.7,
-              color: kAccent,
+              color: t.colors.accent,
             ),
           ),
-          const SizedBox(height: 2),
+          const ZGap(ZSpace.xxs),
           Text(
             'Escolha ${term.um} ${term.singular} para começar e ligue o teclado '
             'ao ${deviceNoun(context)}.',
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: kInk,
-            ),
+            style: t.text.bodyStrong,
           ),
-          const SizedBox(height: 10),
+          const ZGap(ZSpace.s),
           _keyboardStatus(),
         ],
       ),
@@ -1364,34 +1369,34 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   /// O teclado no cartão de começo: "Teclado conectado ✓", ou o botão para
   /// conectar um.
-  Widget _keyboardStatus() => Wrap(
-    spacing: 8,
-    runSpacing: 8,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    children: [
-      BlocBuilder<MidiDeviceManager, MidiDeviceState>(
-        bloc: _midi,
-        builder: (context, midiState) => midiState.connected != null
-            ? const Text(
-                'Teclado conectado ✓',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: kGoodColor,
+  Widget _keyboardStatus() {
+    final t = context.zt;
+    return Wrap(
+      spacing: t.space.s,
+      runSpacing: t.space.s,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        BlocBuilder<MidiDeviceManager, MidiDeviceState>(
+          bloc: _midi,
+          builder: (context, midiState) => midiState.connected != null
+              ? Text(
+                  'Teclado conectado ✓',
+                  style: t.text.label.copyWith(color: t.colors.good),
+                )
+              : OutlinedButton(
+                  onPressed: () =>
+                      unawaited(showMidiDevicePicker(context, _midi)),
+                  child: const Text('Conectar teclado'),
                 ),
-              )
-            : OutlinedButton(
-                onPressed: () =>
-                    unawaited(showMidiDevicePicker(context, _midi)),
-                child: const Text('Conectar teclado'),
-              ),
-      ),
-    ],
-  );
+        ),
+      ],
+    );
+  }
 
   /// As pastilhas de ordenação. [wrapped] (duas colunas, celular deitado):
   /// as seis à vista, quebrando em linhas, sem rolagem nem esmaecido.
   Widget _sortChips(bool numbered, {bool wrapped = false}) {
+    final t = context.zt;
     final keys = [
       for (final k in SortKey.values)
         if (numbered || k != SortKey.number) k,
@@ -1406,20 +1411,18 @@ class _LibraryScreenState extends State<LibraryScreen> {
       key: _tourKeys.sort,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'ORDENAR POR',
-          style: TextStyle(
-            fontSize: 12.5,
+          style: t.text.captionSmall.copyWith(
             fontWeight: FontWeight.w600,
             letterSpacing: 0.75,
-            color: kInkCaption,
           ),
         ),
-        const SizedBox(height: 8),
+        const ZGap(ZSpace.s),
         if (wrapped)
           Wrap(
-            spacing: 6,
-            runSpacing: 6,
+            spacing: t.space.xs,
+            runSpacing: t.space.xs,
             children: [for (final key in keys) chipFor(key)],
           )
         else
@@ -1436,6 +1439,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     _SortChip Function(SortKey) chipFor,
   ) {
     final mais = _screen.state.pastilhasAlem;
+    // Altura fixa da faixa de pastilhas (36): sem degrau na escala para ela.
     return SizedBox(
       height: 36,
       child: NotificationListener<ScrollMetricsNotification>(
@@ -1450,6 +1454,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
           },
           child: ShaderMask(
             blendMode: BlendMode.dstIn,
+            // A máscara do esmaecido: preto e transparente do próprio
+            // ShaderMask, não cores do desenho.
             shaderCallback: (rect) => LinearGradient(
               colors: [
                 Colors.black,
@@ -1461,7 +1467,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: keys.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              separatorBuilder: (_, _) => const ZGap.horizontal(ZSpace.s),
               itemBuilder: (context, i) => chipFor(keys[i]),
             ),
           ),
@@ -1512,27 +1518,30 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   /// A lista sem nenhum hino: "Nenhum hino encontrado", com o botão de limpar a
   /// busca quando há uma.
-  Widget _emptyList(PieceCatalog catalog) => Center(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          _screen.state.busca.trim().isEmpty
-              ? '${catalog.term.nenhumCapitalized} '
-                    '${catalog.term.singular} ${catalog.term.encontrado}'
-              : '${catalog.term.nenhumCapitalized} '
-                    '${catalog.term.singular} com “${_screen.state.busca.trim()}”.',
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: kInkCaption),
-        ),
-        if (_screen.state.busca.isNotEmpty)
-          TextButton(
-            onPressed: _clearSearch,
-            child: const Text('Limpar a busca'),
+  Widget _emptyList(PieceCatalog catalog) {
+    final t = context.zt;
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _screen.state.busca.trim().isEmpty
+                ? '${catalog.term.nenhumCapitalized} '
+                      '${catalog.term.singular} ${catalog.term.encontrado}'
+                : '${catalog.term.nenhumCapitalized} '
+                      '${catalog.term.singular} com “${_screen.state.busca.trim()}”.',
+            textAlign: TextAlign.center,
+            style: t.text.caption,
           ),
-      ],
-    ),
-  );
+          if (_screen.state.busca.isNotEmpty)
+            TextButton(
+              onPressed: _clearSearch,
+              child: const Text('Limpar a busca'),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 class _PieceRow extends StatelessWidget {
@@ -1581,20 +1590,22 @@ class _PieceRow extends StatelessWidget {
   /// O começo da segunda linha: a armadura ("2 sustenidos"). A autoria só
   /// aparece quando a busca casou nela (letrista, compositor ou título
   /// original), para mostrar por que o hino entrou no resultado.
-  TextSpan _lead() {
-    const style = TextStyle(fontSize: 13, color: kInkCaption);
+  TextSpan _lead(BuildContext context) {
+    final t = context.zt;
+    final style = t.text.caption;
+    final highlight = t.colors.accentDark;
     final m = match;
     if (m != null && m.title.isEmpty) {
       final lyricist = piece.lyricist;
       if (m.composer.isNotEmpty) {
-        return _highlighted(piece.composer, m.composer, style);
+        return _highlighted(piece.composer, m.composer, style, highlight);
       }
       if (lyricist != null && m.lyricist.isNotEmpty) {
         return TextSpan(
           style: style,
           children: [
             const TextSpan(text: 'letra: '),
-            _highlighted(lyricist, m.lyricist, style),
+            _highlighted(lyricist, m.lyricist, style, highlight),
           ],
         );
       }
@@ -1604,7 +1615,7 @@ class _PieceRow extends StatelessWidget {
           style: style,
           children: [
             const TextSpan(text: 'original: '),
-            _highlighted(original, m.originalTitle, style),
+            _highlighted(original, m.originalTitle, style, highlight),
           ],
         );
       }
@@ -1624,12 +1635,13 @@ class _PieceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.zt;
     final score = progress?.bestScore;
     final started = trail.total > 0;
     final edit = onEdit;
     // O que vem depois da armadura (ou da autoria que casou na busca), sem
     // reticências: é o começo quem cede.
-    final lead = _lead();
+    final lead = _lead(context);
     final parts = [
       // A armadura, que nas numeradas abre a linha.
       if (!numbered) ?_keyText,
@@ -1643,20 +1655,20 @@ class _PieceRow extends StatelessWidget {
       onTap: onTap,
       onLongPress: onEdit,
       child: DecoratedBox(
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: kBorderSoft)),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: t.colors.borderSoft)),
         ),
         child: Row(
           children: [
             // Sem numeração (clássicos), a coluna do número não existe.
             if (numbered) ...[
-              _numberCell(),
-              const SizedBox(width: 6),
+              _numberCell(context),
+              const ZGap.horizontal(ZSpace.xs),
             ] else
-              const SizedBox(width: 2),
-            Expanded(child: _titleColumn(lead, rest)),
-            const SizedBox(width: 12),
-            if (edit != null) _editButton(edit),
+              const ZGap.horizontal(ZSpace.xxs),
+            Expanded(child: _titleColumn(context, lead, rest)),
+            const ZGap.horizontal(ZSpace.m),
+            if (edit != null) _editButton(context, edit),
             // Só quem começou a trilha tem progresso à direita; sem ela, a
             // coluna fica vazia (nada de "—" em 600 linhas).
             if (started) _TrailCell(trail: trail),
@@ -1669,59 +1681,59 @@ class _PieceRow extends StatelessWidget {
   /// O número do hinário, na coluna da esquerda: é por ele que se acha um
   /// hino. Algarismos de largura fixa para alinhar. Sem número, um ícone; a
   /// importada mostra uma pauta no lugar do número.
-  Widget _numberCell() {
+  Widget _numberCell(BuildContext context) {
+    final t = context.zt;
     final imported = piece.libraryId == kImportedLibraryId;
+    // Largura fixa da coluna do número (38): sem degrau na escala para ela.
     return SizedBox(
       width: 38,
       child: piece.number == null
           ? Icon(
               imported ? Icons.audio_file_outlined : Icons.remove,
               size: 18,
-              color: kInkCaption,
+              color: t.colors.inkCaption,
               semanticLabel: imported ? 'importada' : null,
             )
           : Text(
               '${piece.number}',
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                color: kInkCaption,
-                fontFeatures: [FontFeature.tabularFigures()],
+              style: t.text.bodyStrong.copyWith(
+                color: t.colors.inkCaption,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
     );
   }
 
   /// O título (com o que a busca casou em destaque) e a linha de baixo.
-  Widget _titleColumn(TextSpan lead, String rest) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      Text.rich(
-        _highlighted(
-          piece.title,
-          match?.title ?? const [],
-          const TextStyle(
-            fontSize: 15.5,
-            fontWeight: FontWeight.w600,
-            color: kInk,
+  Widget _titleColumn(BuildContext context, TextSpan lead, String rest) {
+    final t = context.zt;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text.rich(
+          _highlighted(
+            piece.title,
+            match?.title ?? const [],
+            t.text.bodyStrong,
+            t.colors.accentDark,
           ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      const SizedBox(height: 1),
-      _SubtitleLine(lead: lead, rest: rest),
-    ],
-  );
+        const ZGap(ZSpace.xxs),
+        _SubtitleLine(lead: lead, rest: rest),
+      ],
+    );
+  }
 
   /// Corrigir os dados da música (nome, compositor…), em qualquer biblioteca;
   /// apagar a importada fica no diálogo.
-  Widget _editButton(VoidCallback edit) => IconButton(
+  Widget _editButton(BuildContext context, VoidCallback edit) => IconButton(
     tooltip: 'Editar dados da música',
     onPressed: edit,
     iconSize: 20,
-    color: kIconQuiet,
+    color: context.zt.colors.iconQuiet,
     style: IconButton.styleFrom(
       padding: EdgeInsets.zero,
       minimumSize: const Size(36, 36),
@@ -1736,9 +1748,13 @@ TextSpan _highlighted(
   String text,
   List<TextSpanRange> ranges,
   TextStyle style,
+  Color highlightColor,
 ) {
   if (ranges.isEmpty) return TextSpan(text: text, style: style);
-  final bold = style.copyWith(fontWeight: FontWeight.w800, color: kAccentDark);
+  final bold = style.copyWith(
+    fontWeight: FontWeight.w800,
+    color: highlightColor,
+  );
   final spans = <TextSpan>[];
   var at = 0;
   for (final r in ranges) {
@@ -1764,14 +1780,13 @@ class _SubtitleLine extends StatelessWidget {
   final TextSpan lead;
   final String rest;
 
-  static const _style = TextStyle(fontSize: 13, color: kInkCaption);
-
   @override
   Widget build(BuildContext context) {
+    final style = context.zt.text.caption;
     return LayoutBuilder(
       builder: (context, box) {
         final painter = TextPainter(
-          text: TextSpan(text: rest, style: _style),
+          text: TextSpan(text: rest, style: style),
           maxLines: 1,
           textDirection: TextDirection.ltr,
         )..layout();
@@ -1793,7 +1808,7 @@ class _SubtitleLine extends StatelessWidget {
                   rest,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: _style,
+                  style: style,
                 ),
               ),
           ],
@@ -1812,7 +1827,9 @@ class _TrailCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.zt;
     final concluded = trail.finalApproved;
+    // Largura fixa da coluna de progresso (84): sem degrau na escala para ela.
     return SizedBox(
       width: 84,
       child: Column(
@@ -1829,20 +1846,20 @@ class _TrailCell extends StatelessWidget {
                 width: 48,
               ),
               if (concluded)
-                const Padding(
-                  padding: EdgeInsets.only(left: 4),
+                Padding(
+                  padding: EdgeInsets.only(left: t.space.xs),
                   child: Tooltip(
                     message: 'Trilha concluída',
                     child: Icon(
                       Icons.check_circle,
                       size: 16,
-                      color: kGoodColor,
+                      color: t.colors.good,
                     ),
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: 4),
+          const ZGap(ZSpace.xs),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerRight,
@@ -1850,10 +1867,8 @@ class _TrailCell extends StatelessWidget {
               '${trail.done}/${trail.total}'
               '${trail.skipped > 0 ? ' · ${trail.skipped} pul.' : ''}',
               maxLines: 1,
-              style: const TextStyle(
-                fontSize: 11,
-                color: kInkCaption,
-                fontFeatures: [FontFeature.tabularFigures()],
+              style: t.text.captionSmall.copyWith(
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ),
@@ -1876,26 +1891,28 @@ class _SortChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.zt;
     return Material(
-      color: selected ? kInk : kSurface,
-      shape: StadiumBorder(side: BorderSide(color: selected ? kInk : kBorder)),
+      color: selected ? t.colors.ink : t.colors.surface,
+      shape: StadiumBorder(
+        side: BorderSide(color: selected ? t.colors.ink : t.colors.border),
+      ),
       child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: onTap,
+        // Altura fixa da pastilha (36): sem degrau na escala para ela.
         child: Container(
           height: 36,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: EdgeInsets.symmetric(horizontal: t.space.m),
           // Do tamanho do texto: num `Wrap` (celular deitado) um `alignment`
           // no Container esticaria cada pastilha à largura da coluna.
           child: Center(
             widthFactor: 1,
             child: Text(
               label,
-              style: TextStyle(
-                fontSize: 13.5,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                color: selected ? Colors.white : kInk,
-              ),
+              style: selected
+                  ? t.text.label.copyWith(color: t.colors.onAccent)
+                  : t.text.caption.copyWith(color: t.colors.ink),
             ),
           ),
         ),
