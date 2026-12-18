@@ -40,15 +40,11 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
 
-        // Só as ABIs para as quais o projeto compila as nativas (libverovio.so
-        // e libzywny_audio.so, em jniLibs/ — `just native-android` e
-        // `just native-audio-android`). Sem este filtro, um celular de 32
-        // bits instalaria um app que quebra ao abrir a partitura. As .so do
-        // motor do Flutter saem do `flutter build --target-platform` (a
-        // receita `build-appbundle`), que é quem tira o armeabi-v7a.
-        ndk {
-            abiFilters += listOf("arm64-v8a", "x86_64")
-        }
+        // Sem `ndk { abiFilters }`: ele conflita com `--split-per-abi` (o Gradle
+        // falha com "Conflicting configuration"). As ABIs saem do
+        // `flutter build --target-platform` (a receita `build-apk` põe só
+        // android-arm64, e a `build-appbundle`, arm64 e x86_64); assim o
+        // armeabi-v7a, que não tem libverovio.so, não entra no build.
     }
 
     packaging {
