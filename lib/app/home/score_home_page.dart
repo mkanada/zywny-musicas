@@ -36,6 +36,7 @@ import 'package:zywny_comum/audio/sound_engine_debug_panel.dart';
 import 'package:zywny_comum/diag/diag_score_watch.dart';
 import 'package:zywny_comum/diag/diag_screens.dart';
 import 'package:zywny_comum/leitura/course/deps_de_exercicio.dart';
+import 'package:zywny_comum/leitura/course/ui/exercise_repeat.dart';
 import 'package:zywny_comum/midi/midi_monitor_panel.dart';
 import 'package:zywny_comum/practice/count_in_overlay.dart';
 import 'package:zywny_comum/practice/hand.dart';
@@ -1317,6 +1318,7 @@ class _ScoreHomePageState extends State<ScoreHomePage> {
                 : const SizedBox.shrink(),
           ),
         ),
+        Positioned.fill(child: _repeatRegion()),
         if (hasPage)
           Positioned(left: 0, right: 0, bottom: 0, child: _pagerRegion()),
         Positioned(
@@ -1333,6 +1335,21 @@ class _ScoreHomePageState extends State<ScoreHomePage> {
       ],
     );
   }
+
+  /// A escada da volta na hora sobre a partitura: o aviso de "Errou" e de "Acertou"
+  /// e a faixa do degrau, enquanto o compasso com erro repete.
+  Widget _repeatRegion() => BlocBuilder<TrailRunnerCubit, TrailRunnerState>(
+    builder: (context, _) {
+      final practice = _runner.practice;
+      if (practice == null) return const SizedBox.shrink();
+      final path = _runner.trail?.path;
+      return ExerciseRepeatLayer(
+        status: practice.repeatView,
+        measureLabel: (i) => path?.numberOf(i)?.toString(),
+        phone: true,
+      );
+    },
+  );
 
   /// O passador de páginas: a virada anima só quando se olha tocando ou
   /// treinando ([_pageTurnAnimated]).

@@ -182,6 +182,9 @@ class _Harness {
     return h;
   }
 
+  /// A escada de erros entrou em algum momento da última etapa tocada.
+  bool sawRepeat = false;
+
   /// Toca a etapa selecionada até o resumo: cada passo na hora dele, com
   /// uma tecla errada antes de cada [wrongEvery]-ésimo.
   Future<_Summary> playStage(WidgetTester tester, {int? wrongEvery}) async {
@@ -189,9 +192,14 @@ class _Harness {
     await runner.startStage();
     expect(runner.practice, isNotNull, reason: 'a etapa começou');
     var stepNumber = 0;
+    // Cada passo erra uma vez só: a escada de erros volta ao compasso, e a
+    // repetição já sai limpa.
+    final erred = <double>{};
+    sawRepeat = false;
     var guard = 0;
     while (summaries.length == before) {
       if (guard++ > 20000) throw StateError('a etapa não terminou');
+      if (runner.practice?.repeatView.state != null) sawRepeat = true;
       final step = runner.practice?.currentStep.state;
       final scheduler = playback.scheduler!;
       if (step == null || scheduler.positionMs < step.onMs - 0.5) {
@@ -200,7 +208,9 @@ class _Harness {
         continue;
       }
       stepNumber++;
-      if (wrongEvery != null && stepNumber % wrongEvery == 0) {
+      if (wrongEvery != null &&
+          stepNumber % wrongEvery == 0 &&
+          erred.add(step.onMs)) {
         input.press(22, atSeconds: engine.now);
         await tester.pump();
         input.release(22, atSeconds: engine.now);
@@ -324,6 +334,7 @@ void main() {
 
     final summary = await h.playStage(tester, wrongEvery: 2);
     expect(summary.result.badMeasures, isNotEmpty);
+    expect(h.sawRepeat, isTrue, reason: 'a escada voltou ao compasso errado');
     expect(summary.bad, isNotEmpty);
     expect(h.runner.errorMeasureIds, isNotEmpty);
     // Os compassos marcados são os do trecho da etapa.

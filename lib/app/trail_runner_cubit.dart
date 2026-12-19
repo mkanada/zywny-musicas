@@ -15,6 +15,9 @@
 // Os parâmetros são públicos e os campos, privados (como no R08).
 // ignore_for_file: prefer_initializing_formals
 
+import 'package:zywny_comum/leitura/music_track/music_item.dart'
+    show kMusicStageSpeeds;
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -752,6 +755,21 @@ class TrailRunnerCubit extends Cubit<TrailRunnerState> {
       onRangeJump: (ms) =>
           player.seek(Duration(microseconds: (ms * 1000).round())),
       onWaitTarget: (ms) => player.waitTarget = ms,
+      // A volta na hora, como na leitura pela música: o compasso com erro repete
+      // numa escada (só notas, depois os andamentos até o da etapa).
+      rewindOnError: true,
+      measureSpanOf: (i) {
+        final measure = player.timeline.measures[i];
+        return (
+          startMs: measure.startMs.toDouble(),
+          endMs: measure.endMs.toDouble(),
+        );
+      },
+      onRewind: (_, startMs) {
+        player.seek(Duration(microseconds: (startMs * 1000).round()));
+        if (!player.isPlaying) player.play();
+      },
+      repeatSpeeds: kMusicStageSpeeds,
       correctColor: _settings.state.highlightColor,
       wrongColor: _settings.state.practiceWrongColor,
       pendingColor: _settings.state.practicePendingColor,

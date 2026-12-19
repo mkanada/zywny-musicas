@@ -31,7 +31,8 @@ rm -rf "$out"
 # --no-web-resources-cdn: o CanvasKit sai daqui, não do gstatic, para o
 # service worker poder guardá-lo (app instalado abre sem internet).
 flutter build web --release --base-href /zywny-musicas/ --no-web-resources-cdn \
-    --dart-define=ZYWNY_LIBRARY_KEY="$(cat keys/biblioteca.public.b64)" -o "$out"
+    --dart-define=ZYWNY_LIBRARY_KEY="$(cat keys/biblioteca.public.b64)" \
+    --dart-define=ZYWNY_BUILD_TIME="$(date -Iminutes)" -o "$out"
 
 # O zip de fontes do Verovio só serve ao nativo (o wasm já embute; W02).
 rm -f "$out/assets/assets/verovio_data.zip"

@@ -20,7 +20,8 @@ comum := env_var_or_default("ZYWNY_COMUM", "../zywny-comum")
 
 # Chave pública das bibliotecas (D-BIB-CIFRA), lida de keys/ — fora do git —
 # e embutida no app. Sem o arquivo, o app compila mas não instala biblioteca.
-lib_key := "--dart-define=ZYWNY_LIBRARY_KEY=$(cat keys/biblioteca.public.b64 2>/dev/null)"
+# Junto vai a data e a hora do build (a tela "Sobre" as mostra).
+lib_key := "--dart-define=ZYWNY_LIBRARY_KEY=$(cat keys/biblioteca.public.b64 2>/dev/null) --dart-define=ZYWNY_BUILD_TIME=$(date -Iminutes)"
 
 # Configuração do projeto no Firebase (D03): lida de keys/firebase.json (fora
 # do git) e embutida no app por --dart-define. Sem o arquivo, o app compila e
