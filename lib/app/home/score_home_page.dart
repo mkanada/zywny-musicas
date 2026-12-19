@@ -16,6 +16,8 @@ import 'package:zywny/app/home/score_phone_title_bar.dart';
 import 'package:zywny/app/home/score_system_ui.dart';
 import 'package:zywny/app/home/score_trail_drawer.dart';
 import 'package:zywny/app/home/score_zoom.dart';
+import 'package:zywny/app/leitura/leitura_cubit.dart';
+import 'package:zywny/app/leitura/leitura_screen.dart';
 import 'package:zywny/app/library_screen.dart';
 import 'package:zywny/app/playback_cubit.dart';
 import 'package:zywny/app/score_render_cubit.dart';
@@ -33,6 +35,7 @@ import 'package:zywny_comum/app/layout_panel.dart';
 import 'package:zywny_comum/audio/sound_engine_debug_panel.dart';
 import 'package:zywny_comum/diag/diag_score_watch.dart';
 import 'package:zywny_comum/diag/diag_screens.dart';
+import 'package:zywny_comum/leitura/course/deps_de_exercicio.dart';
 import 'package:zywny_comum/midi/midi_monitor_panel.dart';
 import 'package:zywny_comum/practice/count_in_overlay.dart';
 import 'package:zywny_comum/practice/hand.dart';
@@ -51,6 +54,7 @@ import 'package:zywny_comum/settings/settings_cubit.dart';
 import 'package:zywny_comum/trail/trail_progress_cubit.dart';
 import 'package:zywny_comum/trail/trail_widgets.dart';
 import 'package:zywny_comum/ui/device_kind.dart';
+import 'package:zywny_comum/ui/orientation.dart';
 import 'package:zywny_comum/ui/score_paging.dart';
 import 'package:zywny_comum/settings/effective_transposition.dart';
 import 'package:zywny_comum/ui/side_panel.dart';
@@ -267,8 +271,11 @@ class _ScoreHomePageState extends State<ScoreHomePage> {
     settings: _settings,
     devices: _midiDeviceManager,
     input: _midiInput,
-    monitorPitch: (r, {required midiKeyboard}) =>
-        _pitchFrame.engineFromReceived(r, midiKeyboard: midiKeyboard),
+    // Na "Leitura pela música" o tom é o do exercício, não o deste hino: o monitor
+    // soa a tecla como ela chega.
+    monitorPitch: (r, {required midiKeyboard}) => _leituraAberta
+        ? r
+        : _pitchFrame.engineFromReceived(r, midiKeyboard: midiKeyboard),
     playback: SoundOutputPlayback(
       hasTrack: () => _playback.track != null,
       attach: (engine, {required always}) =>
@@ -975,6 +982,7 @@ class _ScoreHomePageState extends State<ScoreHomePage> {
     onHandChanged: _setHand,
     onSpeedChanged: _setSpeed,
     onToggleTrailFree: _toggleTrailFree,
+    onOpenLeitura: () => unawaited(_openLeitura()),
     onChooseTranspose: (choice) => unawaited(_chooseTranspose(choice)),
     onPickTone: () => unawaited(_pickTone()),
     onOpenLoopSheet: _openLoopFromDrawer,
@@ -989,6 +997,54 @@ class _ScoreHomePageState extends State<ScoreHomePage> {
     if (trail == null) return;
     trail.setFreeMode(!trail.freeMode);
     _panels.closeOptions();
+  }
+
+  /// A "Leitura pela música" está aberta por cima desta tela.
+  bool _leituraAberta = false;
+
+  /// Abre a "Leitura pela música" deste hino. O que toca ou treina aqui para antes: o
+  /// exercício tem o seu som e a sua entrada MIDI. Na volta, a partitura retoma a
+  /// orientação dela; "Escolher outra música" volta à biblioteca.
+  Future<void> _openLeitura() async {
+    _panels.closeOptions();
+    _runner
+      ..abandonStage()
+      ..stopPractice()
+      ..stopListening();
+    if (_playback.playing) _playback.togglePlay();
+    if (_kind != DeviceKind.desktop) {
+      restoreEdgeToEdge(_kind);
+      unawaited(
+        SystemChrome.setPreferredOrientations(kFollowDeviceOrientations),
+      );
+    }
+    _leituraAberta = true;
+    final outra = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => LeituraScreen(
+          titulo: _scoreName,
+          criarCubit: () => LeituraCubit(
+            catalog: catalogoDaMusica(
+              nome: _scoreName,
+              xml: widget.opened.scoreXml,
+            ),
+            exercicio: DepsDeExercicio(
+              clock: widget.clock,
+              settings: _settings,
+              midi: _midiDeviceManager,
+              usoNoCurso: false,
+            ),
+          ),
+        ),
+      ),
+    );
+    _leituraAberta = false;
+    if (!mounted) return;
+    if (outra ?? false) {
+      _backToLibrary();
+      return;
+    }
+    applyScoreOrientation(_kind);
   }
 
   /// O "Repetir um trecho" da gaveta: fecha a gaveta e abre a folha do loop.

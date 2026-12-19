@@ -34,6 +34,7 @@ class ScoreOptionsDrawer extends StatelessWidget {
     required this.onHandChanged,
     required this.onSpeedChanged,
     required this.onToggleTrailFree,
+    required this.onOpenLeitura,
     required this.onChooseTranspose,
     required this.onPickTone,
     required this.onOpenLoopSheet,
@@ -60,6 +61,9 @@ class ScoreOptionsDrawer extends StatelessWidget {
   /// O andamento da partitura, de 0,5 a 1,5.
   final ValueChanged<double> onSpeedChanged;
   final VoidCallback onToggleTrailFree;
+
+  /// Abre a "Leitura pela música" deste hino.
+  final VoidCallback onOpenLeitura;
   final ValueChanged<String> onChooseTranspose;
   final VoidCallback onPickTone;
   final VoidCallback onOpenLoopSheet;
@@ -125,7 +129,8 @@ class ScoreOptionsDrawer extends StatelessWidget {
     );
   }
 
-  /// O topo da gaveta: a versão (se o hino tem as duas) e a trilha.
+  /// O topo da gaveta: a versão (se o hino tem as duas), a trilha e a leitura pela
+  /// música.
   List<Widget> _top(BuildContext context, bool trailActive) {
     final runner = context.read<TrailRunnerCubit>();
     final panels = context.read<HomePanelsCubit>();
@@ -151,6 +156,12 @@ class ScoreOptionsDrawer extends StatelessWidget {
           onTap: onToggleTrailFree,
         ),
       ],
+      const PhoneSectionLabel('EXERCÍCIO'),
+      PhoneActionRow(
+        icon: Icons.menu_book_outlined,
+        label: 'Leitura pela música',
+        onTap: onOpenLeitura,
+      ),
     ];
   }
 }
