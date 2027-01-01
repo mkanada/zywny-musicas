@@ -1,0 +1,6 @@
+# Testes que o zywny-comum/tool/testes.py não agrupa, além dos que a regra dele já deixa
+# de fora. Um caminho por linha. Dois motivos:
+#
+# Os demorados (uns 8 s ou mais): num grupo, rodariam um depois do outro num núcleo só.
+test/library_landscape_test.dart
+test/library_tour_test.dart

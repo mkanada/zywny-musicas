@@ -233,9 +233,10 @@ fake-midi *ARGS:
     {{comum}}/tool/fake_midi_keyboard.py {{ARGS}}
 
 # Testes Dart (headless — não passam pelo Impeller): o app. Os do núcleo
-# compartilhado rodam com `just test-comum`.
-test:
-    flutter test
+# compartilhado rodam com `just test-comum`. Os leves vão agrupados num processo só
+# (zywny-comum/tool/testes.py); um arquivo ou pasta: `just test test/leitura`.
+test *ARGS:
+    {{comum}}/tool/testes.py . {{ARGS}}
 
 # Testes do zywny-comum: a raiz e depois, juntos, os de packages/ e o
 # score_bridge (`dart test` nos de Dart puro, `flutter test` nos outros).
